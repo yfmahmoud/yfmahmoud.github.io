@@ -11,6 +11,7 @@ build time. No JavaScript is required to see the numbers.
 """
 import datetime
 import html
+import os
 import json
 import re
 import sys
@@ -19,6 +20,16 @@ import urllib.request
 
 INDEX = "index.html"
 SITE = "https://yfmahmoud.github.io/"
+GA_ID = "G-ZDR8NMQ0H1"
+GA_TAG = (
+    '<script async src="https://www.googletagmanager.com/gtag/js?id=' + GA_ID + '"></script>\n'
+    '<script>\n'
+    "  window.dataLayer = window.dataLayer || [];\n"
+    "  function gtag(){dataLayer.push(arguments);}\n"
+    "  gtag('js', new Date());\n"
+    "  gtag('config', '" + GA_ID + "');\n"
+    '</script>'
+)
 SNAPSHOT_START = "<!-- rates-snapshot:start"
 SNAPSHOT_END = "<!-- rates-snapshot:end -->"
 
@@ -76,12 +87,10 @@ CURRENCIES = [
 ]
 
 EXTRA_CSS = """
-  .site-nav{display:flex;gap:8px;overflow-x:auto;padding:0 2px 12px;margin:0 0 4px;
-    -webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .site-nav::-webkit-scrollbar{display:none}
+  .site-nav{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 10px;margin:0 0 4px}
   .site-nav a{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
-    border-radius:999px;padding:9px 13px;font-size:.8rem;font-weight:700;text-decoration:none;
-    box-shadow:0 1px 2px rgba(15,23,42,.04)}
+    border-radius:999px;padding:7px 11px;font-size:.76rem;font-weight:700;text-decoration:none;
+    white-space:nowrap;box-shadow:0 1px 2px rgba(15,23,42,.04)}
   .site-nav a[aria-current="page"]{border-color:var(--accent);background:var(--accent-soft);color:var(--selected)}
   .card + .card{margin-top:16px}
   .sec{font-size:1.02rem;margin:0 0 10px;letter-spacing:-.1px}
@@ -210,18 +219,21 @@ def egp_per_unit(snapshot, code):
 
 
 def page_css(index_html):
-    """The home page's stylesheet, so every page looks identical."""
+    """The shared stylesheet: styles.css once it exists, else the home page's block."""
+    if os.path.exists("styles.css"):
+        with open("styles.css", encoding="utf-8") as fh:
+            return fh.read()
     match = re.search(r"<style>(.*?)</style>", index_html, re.S)
     if not match:
-        raise SystemExit("no <style> block found in index.html")
+        raise SystemExit("no stylesheet found (no styles.css, no <style> in index.html)")
     return match.group(1) + EXTRA_CSS
 
 
 def theme_script(index_html):
-    match = re.search(r"<script>(.*?)</script>", index_html, re.S)
+    match = re.search(r"<script>\s*(\(function.*?)</script>", index_html, re.S)
     if not match:
         return ""
-    return "<script>" + match.group(1) + "</script>"
+    return "<script>\n" + match.group(1) + "</script>"
 
 
 def nav_html(active_slug):
@@ -307,6 +319,8 @@ def render_currency_page(snapshot, currency, css, script):
           ',"item":' + json.dumps(url) + '}]},'
           '{"@type":"FAQPage","mainEntity":' + faq_json + '}]}')
 
+    ga = GA_TAG
+
     others = [c for c in CURRENCIES if c["slug"] != currency["slug"]]
     more = "".join(f'<a href="/{c["slug"]}.html">سعر {c["name"]}</a>' for c in others)
 
@@ -314,6 +328,7 @@ def render_currency_page(snapshot, currency, css, script):
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+{ga}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eef2f8">
 <title>{html.escape(title)} | محوّل العملات</title>
@@ -331,7 +346,7 @@ def render_currency_page(snapshot, currency, css, script):
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 {script}
-<style>{css}</style>
+<link rel="stylesheet" href="/styles.css">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -455,13 +470,16 @@ def patch_index(index_html, snapshot, css):
             raise SystemExit("index.html footer marker not found")
         index_html = index_html.replace(marker, summary + "\n\n" + marker, 1)
 
-    # extra css (idempotent)
-    css_pattern = re.compile(r"<!-- extra-css:start -->.*?<!-- extra-css:end -->", re.S)
-    css_block = ("<!-- extra-css:start --><style>" + EXTRA_CSS + "</style><!-- extra-css:end -->")
-    if css_pattern.search(index_html):
-        index_html = css_pattern.sub(lambda _m: css_block, index_html, count=1)
-    else:
-        index_html = index_html.replace("</head>", css_block + "\n</head>", 1)
+    # shared stylesheet (idempotent)
+    index_html = re.sub(r"<!-- extra-css:start -->.*?<!-- extra-css:end -->", "", index_html, flags=re.S)
+    if "googletagmanager.com/gtag/js" not in index_html:
+        index_html = index_html.replace('<meta charset="utf-8">',
+                                        '<meta charset="utf-8">\n' + GA_TAG, 1)
+
+    if 'href="/styles.css"' not in index_html:
+        index_html = re.sub(r"<style>.*?</style>",
+                            '<link rel="stylesheet" href="/styles.css">', index_html,
+                            count=1, flags=re.S)
     return index_html
 
 
@@ -476,6 +494,8 @@ def main():
 
     css = page_css(index_html)
     script = theme_script(index_html)
+    with open("styles.css", "w", encoding="utf-8") as fh:
+        fh.write(css)
 
     index_html = patch_index(index_html, snapshot, css)
     with open(INDEX, "w", encoding="utf-8") as fh:
@@ -504,7 +524,7 @@ def main():
         fh.write("\n".join(sitemap) + "\n")
 
     print("data date:", snapshot["dataDate"], "| USD", num(egp_per_unit(snapshot, "USD")))
-    print("wrote:", ", ".join([INDEX] + written + ["sitemap.xml"]))
+    print("wrote:", ", ".join([INDEX, "styles.css"] + written + ["sitemap.xml"]))
     return 0
 
 
