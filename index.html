@@ -242,9 +242,47 @@
     .grabber{display:none}
   }
 </style>
+<!-- extra-css:start --><style>
+  .site-nav{display:flex;gap:8px;overflow-x:auto;padding:0 2px 12px;margin:0 0 4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .site-nav::-webkit-scrollbar{display:none}
+  .site-nav a{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:9px 13px;font-size:.8rem;font-weight:700;text-decoration:none;
+    box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .site-nav a[aria-current="page"]{border-color:var(--accent);background:var(--accent-soft);color:var(--selected)}
+  .card + .card{margin-top:16px}
+  .sec{font-size:1.02rem;margin:0 0 10px;letter-spacing:-.1px}
+  .body-text{margin:0;font-size:.88rem;line-height:1.85;color:var(--subtle)}
+  .body-text + .body-text{margin-top:10px}
+  .rates-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9rem}
+  .rates-table th,.rates-table td{padding:11px 4px;border-bottom:1px solid var(--line);text-align:right}
+  .rates-table thead th{color:var(--muted);font-size:.74rem;font-weight:700;padding-top:0}
+  .rates-table tbody tr:last-child th,.rates-table tbody tr:last-child td{border-bottom:none}
+  .rates-table tbody th{font-weight:600;color:var(--subtle)}
+  .rates-table td:last-child{font-weight:800}
+  .faq h3{font-size:.9rem;margin:16px 0 6px;line-height:1.5}
+  .faq h3:first-of-type{margin-top:0}
+  .faq p{margin:0;font-size:.86rem;line-height:1.85;color:var(--subtle)}
+  .more-links{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+  .more-links a{flex:1 1 auto;min-width:calc(50% - 4px);text-align:center;text-decoration:none;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;
+    padding:12px 10px;font-size:.84rem;font-weight:700}
+  .site-footer{margin-top:22px;text-align:center;color:var(--muted);font-size:.76rem;line-height:1.9}
+  .site-footer a{color:var(--accent);text-decoration:none;font-weight:700}
+  .updated{font-variant-numeric:tabular-nums}
+  .sum-list{list-style:none;margin:12px 0 12px;padding:0;display:grid;gap:8px}
+  .sum-list a{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--input);
+    border-radius:13px;padding:12px 13px;font-size:.88rem;font-weight:700}
+  .sum-name{color:var(--subtle)}
+  .sum-rate{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:800}
+</style><!-- extra-css:end -->
 </head>
 <body>
 <main class="wrap">
+  <!-- site-nav:start -->
+<nav class="site-nav" aria-label="صفحات أسعار العملات"><a href="/" aria-current="page">المحوّل</a><a href="/usd.html">الدولار</a><a href="/eur.html">اليورو</a><a href="/sar.html">الريال</a><a href="/aed.html">الدرهم</a><a href="/kwd.html">الدينار</a><a href="/gbp.html">الإسترليني</a></nav>
+  <!-- site-nav:end -->
   <header>
     <button id="themeToggle" type="button" aria-label="الوضع الليلي" aria-pressed="false" title="الوضع الليلي">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.9 14.3A9 9 0 0 1 9.7 3.1a9.1 9.1 0 1 0 11.2 11.2Z"/></svg>
@@ -306,6 +344,22 @@
     </div>
   </section>
 
+<!-- static-rates:start -->
+  <section class="card static-rates" aria-labelledby="staticRatesHeading">
+    <h2 id="staticRatesHeading" class="sec">أسعار اليوم بالجنيه المصري</h2>
+    <p class="body-text updated">آخر تحديث: 17 ديسمبر 2026</p>
+    <ul class="sum-list">
+      <li><a href="/usd.html"><span class="sum-name">الدولار الأمريكي</span><span class="sum-rate">54.20 جنيه</span></a></li>
+      <li><a href="/eur.html"><span class="sum-name">اليورو</span><span class="sum-rate">58.11 جنيه</span></a></li>
+      <li><a href="/sar.html"><span class="sum-name">الريال السعودي</span><span class="sum-rate">14.45 جنيه</span></a></li>
+      <li><a href="/aed.html"><span class="sum-name">الدرهم الإماراتي</span><span class="sum-rate">14.76 جنيه</span></a></li>
+      <li><a href="/kwd.html"><span class="sum-name">الدينار الكويتي</span><span class="sum-rate">173.94 جنيه</span></a></li>
+      <li><a href="/gbp.html"><span class="sum-name">الجنيه الإسترليني</span><span class="sum-rate">69.25 جنيه</span></a></li>
+    </ul>
+    <p class="body-text">اضغط على أي عملة تشوف سعرها وتفاصيل التحويل والأسئلة الشائعة عنها.</p>
+  </section>
+  <!-- static-rates:end -->
+
   <footer>صفحة بسيطة بدون تسجيل · تعمل على الموبايل</footer>
 </main>
 
@@ -322,7 +376,7 @@
 </div>
 
 <!-- rates-snapshot:start (auto-refreshed by .github/workflows/refresh-rates.yml) -->
-<script id="ratesSnapshot" type="application/json">{"apiUpdated":1797465752,"base":"EGP","fetchedAt":1797536264697,"rates":{"AED":0.067754,"AFN":1.232251,"ALL":1.53554,"AMD":6.63217,"ANG":0.033024,"AOA":17.180827,"ARS":29.898865,"AUD":0.028749,"AWG":0.033024,"AZN":0.031371,"BAM":0.033655,"BBD":0.036898,"BDT":2.306976,"BGN":0.033655,"BHD":0.006937,"BIF":55.433399,"BMD":0.018449,"BND":0.024041,"BOB":0.219235,"BRL":0.106438,"BSD":0.018449,"BTN":1.69906,"BWP":0.269662,"BYN":0.056271,"BZD":0.036898,"CAD":0.026632,"CDF":42.710647,"CHF":0.016046,"CLF":0.000475,"CLP":18.769962,"CNH":0.123715,"CNY":0.123828,"COP":64.732504,"CRC":8.147083,"CUP":0.442779,"CVE":1.897415,"CZK":0.421525,"DJF":3.278799,"DKK":0.128511,"DOP":1.139367,"DZD":2.580961,"EGP":1,"ERN":0.276737,"ETB":3.012912,"EUR":0.017208,"FJD":0.043048,"FKP":0.01444,"FOK":0.128511,"GBP":0.014441,"GEL":0.047703,"GGP":0.01444,"GHS":0.221391,"GIP":0.01444,"GMD":1.379887,"GNF":163.768259,"GTQ":0.141189,"GYD":3.86267,"HKD":0.144498,"HNL":0.495462,"HRK":0.129652,"HTG":2.418347,"HUF":6.321905,"IDR":338.747721,"ILS":0.062486,"IMP":0.01444,"INR":1.697926,"IQD":27.988745,"IRR":37309.042535,"ISK":2.346425,"JEP":0.01444,"JMD":2.930287,"JOD":0.01308,"JPY":2.986425,"KES":2.404676,"KGS":1.614378,"KHR":75.087566,"KID":0.028833,"KMF":8.46567,"KRW":24.925594,"KWD":0.005749,"KYD":0.015374,"KZT":8.607303,"LAK":415.40125,"LBP":1651.197559,"LKR":6.147392,"LRD":2.977174,"LSL":0.326563,"LYD":0.120389,"MAD":0.189893,"MDL":0.343112,"MGA":84.97255,"MKD":1.060543,"MMK":38.719472,"MNT":67.157561,"MOP":0.148873,"MRU":0.754586,"MUR":0.869496,"MVR":0.285127,"MWK":32.058047,"MXN":0.367903,"MYR":0.077105,"MZN":1.178243,"NAD":0.326563,"NGN":25.441962,"NIO":0.678598,"NOK":0.186548,"NPR":2.718497,"NZD":0.034501,"OMR":0.007094,"PAB":0.018449,"PEN":0.064116,"PGK":0.083684,"PHP":1.180934,"PKR":5.096768,"PLN":0.077067,"PYG":115.479596,"QAR":0.067155,"RON":0.091943,"RSD":2.02756,"RUB":1.536313,"RWF":27.302079,"SAR":0.069184,"SBD":0.151522,"SCR":0.261803,"SDG":10.042626,"SEK":0.195282,"SGD":0.024004,"SHP":0.01444,"SLE":0.424393,"SLL":424.392936,"SOS":10.545247,"SRD":0.691366,"SSP":112.970253,"STN":0.42159,"SYP":2.240175,"SZL":0.326563,"THB":0.626758,"TJS":0.170989,"TMT":0.064611,"TND":0.057194,"TOP":0.045429,"TRY":0.946144,"TTD":0.125209,"TVD":0.028833,"TWD":0.610696,"TZS":50.313194,"UAH":0.836274,"UGX":80.304698,"USD":0.01845,"UYU":0.766316,"UZS":226.172967,"VES":17.340621,"VND":480.220212,"VUV":2.263119,"WST":0.052594,"XAF":11.28756,"XCD":0.049813,"XCG":0.033024,"XDR":0.01388,"XOF":11.28756,"XPF":2.053438,"YER":4.363092,"ZAR":0.325757,"ZMW":0.40196,"ZWG":0.486967,"ZWL":0.486967}}</script>
+<script id="ratesSnapshot" type="application/json">{"apiUpdated":1797465752,"base":"EGP","fetchedAt":1797546434130,"rates":{"AED":0.067754,"AFN":1.232251,"ALL":1.53554,"AMD":6.63217,"ANG":0.033024,"AOA":17.180827,"ARS":29.898865,"AUD":0.028749,"AWG":0.033024,"AZN":0.031371,"BAM":0.033655,"BBD":0.036898,"BDT":2.306976,"BGN":0.033655,"BHD":0.006937,"BIF":55.433399,"BMD":0.018449,"BND":0.024041,"BOB":0.219235,"BRL":0.106438,"BSD":0.018449,"BTN":1.69906,"BWP":0.269662,"BYN":0.056271,"BZD":0.036898,"CAD":0.026632,"CDF":42.710647,"CHF":0.016046,"CLF":0.000475,"CLP":18.769962,"CNH":0.123715,"CNY":0.123828,"COP":64.732504,"CRC":8.147083,"CUP":0.442779,"CVE":1.897415,"CZK":0.421525,"DJF":3.278799,"DKK":0.128511,"DOP":1.139367,"DZD":2.580961,"EGP":1,"ERN":0.276737,"ETB":3.012912,"EUR":0.017208,"FJD":0.043048,"FKP":0.01444,"FOK":0.128511,"GBP":0.014441,"GEL":0.047703,"GGP":0.01444,"GHS":0.221391,"GIP":0.01444,"GMD":1.379887,"GNF":163.768259,"GTQ":0.141189,"GYD":3.86267,"HKD":0.144498,"HNL":0.495462,"HRK":0.129652,"HTG":2.418347,"HUF":6.321905,"IDR":338.747721,"ILS":0.062486,"IMP":0.01444,"INR":1.697926,"IQD":27.988745,"IRR":37309.042535,"ISK":2.346425,"JEP":0.01444,"JMD":2.930287,"JOD":0.01308,"JPY":2.986425,"KES":2.404676,"KGS":1.614378,"KHR":75.087566,"KID":0.028833,"KMF":8.46567,"KRW":24.925594,"KWD":0.005749,"KYD":0.015374,"KZT":8.607303,"LAK":415.40125,"LBP":1651.197559,"LKR":6.147392,"LRD":2.977174,"LSL":0.326563,"LYD":0.120389,"MAD":0.189893,"MDL":0.343112,"MGA":84.97255,"MKD":1.060543,"MMK":38.719472,"MNT":67.157561,"MOP":0.148873,"MRU":0.754586,"MUR":0.869496,"MVR":0.285127,"MWK":32.058047,"MXN":0.367903,"MYR":0.077105,"MZN":1.178243,"NAD":0.326563,"NGN":25.441962,"NIO":0.678598,"NOK":0.186548,"NPR":2.718497,"NZD":0.034501,"OMR":0.007094,"PAB":0.018449,"PEN":0.064116,"PGK":0.083684,"PHP":1.180934,"PKR":5.096768,"PLN":0.077067,"PYG":115.479596,"QAR":0.067155,"RON":0.091943,"RSD":2.02756,"RUB":1.536313,"RWF":27.302079,"SAR":0.069184,"SBD":0.151522,"SCR":0.261803,"SDG":10.042626,"SEK":0.195282,"SGD":0.024004,"SHP":0.01444,"SLE":0.424393,"SLL":424.392936,"SOS":10.545247,"SRD":0.691366,"SSP":112.970253,"STN":0.42159,"SYP":2.240175,"SZL":0.326563,"THB":0.626758,"TJS":0.170989,"TMT":0.064611,"TND":0.057194,"TOP":0.045429,"TRY":0.946144,"TTD":0.125209,"TVD":0.028833,"TWD":0.610696,"TZS":50.313194,"UAH":0.836274,"UGX":80.304698,"USD":0.01845,"UYU":0.766316,"UZS":226.172967,"VES":17.340621,"VND":480.220212,"VUV":2.263119,"WST":0.052594,"XAF":11.28756,"XCD":0.049813,"XCG":0.033024,"XDR":0.01388,"XOF":11.28756,"XPF":2.053438,"YER":4.363092,"ZAR":0.325757,"ZMW":0.40196,"ZWG":0.486967,"ZWL":0.486967}}</script>
 <!-- rates-snapshot:end -->
 <script>
 (function () {
