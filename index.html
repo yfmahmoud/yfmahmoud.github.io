@@ -812,6 +812,7 @@
     fetchedAt: null,   // ms when fetched
     fromCache: false,
     source: null,      // 'live' | 'cache' | 'snapshot'
+    pending: false,    // a request is in flight
     from: 'USD',
     to: 'EGP',
     sheetFor: 'from'
@@ -1028,6 +1029,10 @@
   function renderMeta() {
     if (!state.rates) { setMeta('جاري تحميل الأسعار…'); return; }
     var src = state.apiUpdated ? stamp(state.apiUpdated * 1000) : 'غير معروف';
+    if (state.pending && (state.source === 'cache' || state.source === 'snapshot')) {
+      setMeta('بحدّث الأسعار… آخر أسعار من <b>' + src + '</b>.');
+      return;
+    }
     if (state.source === 'cache') {
       var why = (typeof navigator !== 'undefined' && navigator.onLine === false)
         ? '<b>مفيش اتصال بالإنترنت دلوقتي.</b>'
@@ -1035,19 +1040,21 @@
       setMeta(why + ' دي آخر أسعار محفوظة على جهازك من ' + src +
         ' · محفوظة ' + stamp(state.fetchedAt) + '.', 'warn');
     } else if (state.source === 'snapshot') {
-      setMeta('أسعار محفوظة من <b>' + src + '</b> · بحدّثها دلوقتي…', 'warn');
+      setMeta('<b>مش قادر أوصل لمزوّد الأسعار دلوقتي.</b> دي أسعار محفوظة من ' + src +
+        '، وهتتحدّث أول ما الاتصال يرجع.', 'warn');
     } else {
       setMeta('آخر تحديث من مزوّد الأسعار: <b>' + src + '</b> · تم التحديث ' + stamp(state.fetchedAt));
     }
   }
 
-  function applyData(data, source) {
+  function applyData(data, source, pending) {
     if (source === true) source = 'cache';
     if (source === false || source === undefined) source = 'live';
     state.rates = data.rates;
     state.apiUpdated = data.apiUpdated || null;
     state.fetchedAt = data.fetchedAt || Date.now();
     state.source = source;
+    state.pending = !!pending;
     state.fromCache = source === 'cache';
     if (!state.rates[state.from]) state.from = 'USD';
     if (!state.rates[state.to] && state.to !== BASE) state.to = BASE;
@@ -1134,10 +1141,10 @@
 
     if (!state.rates) {
       var cachedNow = readLocal();
-      if (cachedNow) applyData(cachedNow, 'cache');
+      if (cachedNow) applyData(cachedNow, 'cache', true);
       else {
         var snap = readSnapshot();
-        if (snap) applyData(snap, 'snapshot');
+        if (snap) applyData(snap, 'snapshot', true);
       }
     }
 
@@ -1341,4 +1348,4 @@
 })();
 </script>
 </body>
-</html>
+    </html>
