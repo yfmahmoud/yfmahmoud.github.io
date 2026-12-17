@@ -321,11 +321,19 @@
   <div class="sheet-list" id="sheetList"></div>
 </div>
 
+<!-- rates-snapshot:start (auto-refreshed by .github/workflows/refresh-rates.yml) -->
+<script id="ratesSnapshot" type="application/json">{"apiUpdated":1797465752,"base":"EGP","fetchedAt":1797536264697,"rates":{"AED":0.067754,"AFN":1.232251,"ALL":1.53554,"AMD":6.63217,"ANG":0.033024,"AOA":17.180827,"ARS":29.898865,"AUD":0.028749,"AWG":0.033024,"AZN":0.031371,"BAM":0.033655,"BBD":0.036898,"BDT":2.306976,"BGN":0.033655,"BHD":0.006937,"BIF":55.433399,"BMD":0.018449,"BND":0.024041,"BOB":0.219235,"BRL":0.106438,"BSD":0.018449,"BTN":1.69906,"BWP":0.269662,"BYN":0.056271,"BZD":0.036898,"CAD":0.026632,"CDF":42.710647,"CHF":0.016046,"CLF":0.000475,"CLP":18.769962,"CNH":0.123715,"CNY":0.123828,"COP":64.732504,"CRC":8.147083,"CUP":0.442779,"CVE":1.897415,"CZK":0.421525,"DJF":3.278799,"DKK":0.128511,"DOP":1.139367,"DZD":2.580961,"EGP":1,"ERN":0.276737,"ETB":3.012912,"EUR":0.017208,"FJD":0.043048,"FKP":0.01444,"FOK":0.128511,"GBP":0.014441,"GEL":0.047703,"GGP":0.01444,"GHS":0.221391,"GIP":0.01444,"GMD":1.379887,"GNF":163.768259,"GTQ":0.141189,"GYD":3.86267,"HKD":0.144498,"HNL":0.495462,"HRK":0.129652,"HTG":2.418347,"HUF":6.321905,"IDR":338.747721,"ILS":0.062486,"IMP":0.01444,"INR":1.697926,"IQD":27.988745,"IRR":37309.042535,"ISK":2.346425,"JEP":0.01444,"JMD":2.930287,"JOD":0.01308,"JPY":2.986425,"KES":2.404676,"KGS":1.614378,"KHR":75.087566,"KID":0.028833,"KMF":8.46567,"KRW":24.925594,"KWD":0.005749,"KYD":0.015374,"KZT":8.607303,"LAK":415.40125,"LBP":1651.197559,"LKR":6.147392,"LRD":2.977174,"LSL":0.326563,"LYD":0.120389,"MAD":0.189893,"MDL":0.343112,"MGA":84.97255,"MKD":1.060543,"MMK":38.719472,"MNT":67.157561,"MOP":0.148873,"MRU":0.754586,"MUR":0.869496,"MVR":0.285127,"MWK":32.058047,"MXN":0.367903,"MYR":0.077105,"MZN":1.178243,"NAD":0.326563,"NGN":25.441962,"NIO":0.678598,"NOK":0.186548,"NPR":2.718497,"NZD":0.034501,"OMR":0.007094,"PAB":0.018449,"PEN":0.064116,"PGK":0.083684,"PHP":1.180934,"PKR":5.096768,"PLN":0.077067,"PYG":115.479596,"QAR":0.067155,"RON":0.091943,"RSD":2.02756,"RUB":1.536313,"RWF":27.302079,"SAR":0.069184,"SBD":0.151522,"SCR":0.261803,"SDG":10.042626,"SEK":0.195282,"SGD":0.024004,"SHP":0.01444,"SLE":0.424393,"SLL":424.392936,"SOS":10.545247,"SRD":0.691366,"SSP":112.970253,"STN":0.42159,"SYP":2.240175,"SZL":0.326563,"THB":0.626758,"TJS":0.170989,"TMT":0.064611,"TND":0.057194,"TOP":0.045429,"TRY":0.946144,"TTD":0.125209,"TVD":0.028833,"TWD":0.610696,"TZS":50.313194,"UAH":0.836274,"UGX":80.304698,"USD":0.01845,"UYU":0.766316,"UZS":226.172967,"VES":17.340621,"VND":480.220212,"VUV":2.263119,"WST":0.052594,"XAF":11.28756,"XCD":0.049813,"XCG":0.033024,"XDR":0.01388,"XOF":11.28756,"XPF":2.053438,"YER":4.363092,"ZAR":0.325757,"ZMW":0.40196,"ZWG":0.486967,"ZWL":0.486967}}</script>
+<!-- rates-snapshot:end -->
 <script>
 (function () {
   'use strict';
 
   var API_URL = 'https://open.er-api.com/v6/latest/EGP';
+  var FALLBACK_URLS = [
+    'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/egp.json',
+    'https://latest.currency-api.pages.dev/v1/currencies/egp.json'
+  ];
+  var REQUEST_TIMEOUT_MS = 9000;
   var STORE_KEY = 'egpRatesV2';
   var BASE = 'EGP';
 
@@ -803,6 +811,7 @@
     apiUpdated: null,  // unix seconds reported by the API
     fetchedAt: null,   // ms when fetched
     fromCache: false,
+    source: null,      // 'live' | 'cache' | 'snapshot'
     from: 'USD',
     to: 'EGP',
     sheetFor: 'from'
@@ -1019,19 +1028,27 @@
   function renderMeta() {
     if (!state.rates) { setMeta('جاري تحميل الأسعار…'); return; }
     var src = state.apiUpdated ? stamp(state.apiUpdated * 1000) : 'غير معروف';
-    if (state.fromCache) {
-      setMeta('<b>مفيش اتصال بالإنترنت دلوقتي.</b> دي آخر أسعار محفوظة على جهازك من ' + src +
+    if (state.source === 'cache') {
+      var why = (typeof navigator !== 'undefined' && navigator.onLine === false)
+        ? '<b>مفيش اتصال بالإنترنت دلوقتي.</b>'
+        : '<b>مش قادر أوصل لمزوّد الأسعار دلوقتي.</b>';
+      setMeta(why + ' دي آخر أسعار محفوظة على جهازك من ' + src +
         ' · محفوظة ' + stamp(state.fetchedAt) + '.', 'warn');
+    } else if (state.source === 'snapshot') {
+      setMeta('أسعار محفوظة من <b>' + src + '</b> · بحدّثها دلوقتي…', 'warn');
     } else {
       setMeta('آخر تحديث من مزوّد الأسعار: <b>' + src + '</b> · تم التحديث ' + stamp(state.fetchedAt));
     }
   }
 
-  function applyData(data, fromCache) {
+  function applyData(data, source) {
+    if (source === true) source = 'cache';
+    if (source === false || source === undefined) source = 'live';
     state.rates = data.rates;
     state.apiUpdated = data.apiUpdated || null;
     state.fetchedAt = data.fetchedAt || Date.now();
-    state.fromCache = !!fromCache;
+    state.source = source;
+    state.fromCache = source === 'cache';
     if (!state.rates[state.from]) state.from = 'USD';
     if (!state.rates[state.to] && state.to !== BASE) state.to = BASE;
     paintPickers();
@@ -1054,6 +1071,60 @@
     } catch (e) { return null; }
   }
 
+  function readSnapshot() {
+    try {
+      var el = document.getElementById('ratesSnapshot');
+      if (!el) return null;
+      var o = JSON.parse(el.textContent || el.innerHTML || '{}');
+      if (!o || !o.rates || typeof o.rates !== 'object') return null;
+      if (!(o.rates.USD > 0)) return null;
+      return { rates: o.rates, apiUpdated: o.apiUpdated || null, fetchedAt: o.fetchedAt || null };
+    } catch (e) { return null; }
+  }
+
+  function fetchJson(url, timeoutMs) {
+    var opts = { cache: 'no-store' };
+    var ctl = null, timer = null;
+    if (typeof AbortController === 'function') {
+      ctl = new AbortController();
+      opts.signal = ctl.signal;
+      timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, timeoutMs);
+    }
+    return fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function parsePrimary(json) {
+    if (!json || json.result !== 'success' || !json.rates || !(json.rates.USD > 0)) return null;
+    return { rates: json.rates, apiUpdated: json.time_last_update_unix || null, fetchedAt: Date.now() };
+  }
+
+  function parseFallback(json) {
+    var src = json && (json.egp || json.rates);
+    if (!src || typeof src !== 'object') return null;
+    var rates = {}, keys = Object.keys(src), i, code, v;
+    for (i = 0; i < keys.length; i++) {
+      code = String(keys[i]).toUpperCase();
+      if (!/^[A-Z]{3}$/.test(code)) continue;
+      v = Number(src[keys[i]]);
+      if (isFinite(v) && v > 0) rates[code] = v;
+    }
+    if (!(rates.USD > 0)) return null;
+    rates[BASE] = 1;
+    var upd = null;
+    if (json.date) {
+      var t = Date.parse(json.date + 'T00:00:00Z');
+      if (!isNaN(t)) upd = Math.floor(t / 1000);
+    }
+    return { rates: rates, apiUpdated: upd, fetchedAt: Date.now() };
+  }
+
   function loadRates() {
     if (requestInFlight) return;
     requestInFlight = true;
@@ -1061,8 +1132,14 @@
     $refresh.setAttribute('aria-busy', 'true');
     $refreshText.textContent = 'جاري التحديث…';
 
-    var cached = readLocal();
-    if (cached && !state.rates) applyData(cached, true);
+    if (!state.rates) {
+      var cachedNow = readLocal();
+      if (cachedNow) applyData(cachedNow, 'cache');
+      else {
+        var snap = readSnapshot();
+        if (snap) applyData(snap, 'snapshot');
+      }
+    }
 
     var done = function () {
       requestInFlight = false;
@@ -1080,33 +1157,42 @@
       return;
     }
 
-    fetch(API_URL, { cache: 'no-store' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (json) {
-        if (!json || json.result !== 'success' || !json.rates || !(json.rates.USD > 0)) {
-          throw new Error('bad payload');
-        }
-        var payload = { base: BASE, rates: json.rates, apiUpdated: json.time_last_update_unix || null, fetchedAt: Date.now() };
-        saveLocal(payload);
-        applyData(payload, false);
-        done();
-      })
-      .catch(function () {
-        var fallback = readLocal();
-        if (fallback) {
-          applyData(fallback, true);
+    var urls = [API_URL].concat(FALLBACK_URLS);
+    var attempt = function (i) {
+      if (i >= urls.length) return Promise.reject(new Error('all sources failed'));
+      return fetchJson(urls[i], REQUEST_TIMEOUT_MS).then(function (json) {
+        var payload = i === 0 ? parsePrimary(json) : parseFallback(json);
+        if (!payload) throw new Error('bad payload');
+        return payload;
+      }).catch(function () {
+        return attempt(i + 1);
+      });
+    };
+
+    attempt(0).then(function (payload) {
+      payload.base = BASE;
+      saveLocal(payload);
+      applyData(payload, 'live');
+      done();
+    }, function () {
+      var fallback = readLocal();
+      if (fallback) {
+        applyData(fallback, 'cache');
+      } else {
+        var snapNow = readSnapshot();
+        if (snapNow) {
+          applyData(snapNow, 'snapshot');
         } else {
           state.rates = null;
+          state.source = null;
           state.fromCache = false;
           $ratesEmpty.textContent = 'الأسعار غير متاحة. جرّب التحديث.';
           render();
           setMeta('تعذّر تحميل الأسعار ومفيش نسخة محفوظة على جهازك. اتأكد من الإنترنت وجرّب تحديث الأسعار مرة تانية.', 'err');
         }
-        done();
-      });
+      }
+      done();
+    });
   }
 
   function setPair(from, to) {
