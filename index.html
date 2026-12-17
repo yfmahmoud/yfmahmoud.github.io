@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="حوّل الدولار الأمريكي إلى الجنيه المصري بسرعة، وتابع أسعار الصرف عبر محوّل عملات بسيط.">
+<meta property="og:title" content="سعر الدولار بالجنيه المصري - محوّل العملات">
+<meta property="og:description" content="حوّل الدولار الأمريكي إلى الجنيه المصري بسرعة، وتابع أسعار الصرف عبر محوّل عملات بسيط.">
+<title>سعر الدولار بالجنيه المصري - محوّل العملات</title>
+<style>
+  :root{
+    --bg:#eef2f8;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --accent:#0f766e;
+    --accent-soft:#ecfdf9;
+    --shadow:0 10px 30px rgba(15,23,42,.08), 0 2px 8px rgba(15,23,42,.05);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(120% 60% at 50% 0%, #dbe7f5 0%, rgba(219,231,245,0) 60%), var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Arabic","Cairo",Tahoma,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:460px;margin:0 auto}
+  header{text-align:center;margin-bottom:16px}
+  h1{font-size:1.4rem;margin:0 0 4px;letter-spacing:-.2px}
+  .sub{margin:0;color:var(--muted);font-size:.88rem}
+
+  .card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);border:1px solid rgba(226,232,240,.9)}
+  label.lbl{display:block;font-size:.78rem;color:var(--muted);margin:0 0 6px 2px;font-weight:700}
+  .inputwrap{position:relative}
+  #amount{
+    width:100%;border:1.5px solid var(--line);background:#f8fafc;color:var(--ink);
+    border-radius:14px;padding:14px;font-size:1.3rem;font-weight:700;font-family:inherit;
+    line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:.3px;
+    transition:border-color .15s, background .15s;
+  }
+  #amount:focus{outline:none;border-color:var(--accent);background:#fff}
+
+  .pickers{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;margin-top:14px}
+  .picker{
+    width:100%;border:1.5px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:14px;
+    padding:11px 12px;font-family:inherit;text-align:right;cursor:pointer;min-height:64px;
+    display:flex;flex-direction:column;justify-content:center;gap:2px;
+  }
+  .picker:active{background:#eef4fb}
+  .picker .p-code{font-size:1.05rem;font-weight:800;line-height:1.15}
+  .picker .p-name{font-size:.74rem;color:var(--muted);font-weight:600;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #swap{
+    width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:#fff;
+    font-size:1.1rem;line-height:1;cursor:pointer;color:var(--accent);margin-bottom:9px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.08);
+  }
+  #swap:active{background:var(--accent-soft)}
+
+  .result{
+    margin-top:16px;border-radius:20px;padding:22px 18px 18px;text-align:center;color:#f8fafc;
+    background:linear-gradient(160deg,#0f172a 0%,#123048 55%,#0f766e 140%);
+    box-shadow:0 14px 34px rgba(15,23,42,.22);
+  }
+  .res-label{font-size:.92rem;color:#cbd5e1;margin-bottom:6px}
+  .res-value{font-size:clamp(2.3rem,12.5vw,3.5rem);font-weight:800;line-height:1.06;letter-spacing:-1px;
+    font-variant-numeric:tabular-nums;word-break:break-word}
+  .res-unit{font-size:.98rem;color:#cbd5e1;margin-top:8px;font-weight:700}
+  .res-unit b{color:#fff}
+  .rate-line{margin:14px auto 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);
+    font-size:.8rem;color:#a9b8cc;line-height:1.7;font-variant-numeric:tabular-nums}
+
+  .quick-title{font-size:.78rem;color:var(--muted);font-weight:700;margin:18px 2px 8px}
+  .quick{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{flex:1 1 auto;min-width:calc(50% - 4px);border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:13px;padding:11px 10px;font-size:.85rem;font-weight:700;font-family:inherit;
+    cursor:pointer;min-height:44px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .chip:active{background:#f1f5f9}
+  .chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:#0b3b37}
+
+  .note{margin:16px 2px 0;font-size:.8rem;color:var(--muted);line-height:1.65}
+  .meta-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .meta{flex:1 1 auto;min-width:0;margin:0 2px;font-size:.78rem;line-height:1.65;color:#94a3b8;font-variant-numeric:tabular-nums}
+  .meta.warn{color:#b45309}
+  .meta.err{color:#b91c1c}
+  .meta b{color:#475569;font-weight:700}
+  #refresh{flex:0 0 auto;margin:0;border:1px solid #dbe3ee;border-radius:10px;padding:6px 10px;background:#f1f5f9;color:#334155;
+    font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;min-height:34px;white-space:nowrap}
+  #refresh:active{background:#e2eaf4}
+  #refresh[disabled]{opacity:.62;cursor:wait}
+  #refresh .spinner{display:none;width:12px;height:12px;margin-inline-end:5px;border:2px solid #cbd5e1;border-top-color:#475569;border-radius:50%;vertical-align:-2px}
+  #refresh[disabled] .spinner{display:inline-block;animation:refresh-spin .7s linear infinite}
+  @keyframes refresh-spin{to{transform:rotate(360deg)}}
+  footer{text-align:center;margin-top:18px;font-size:.74rem;color:#94a3b8}
+
+  /* currency sheet */
+  .backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;
+    transition:opacity .22s ease;z-index:40}
+  .backdrop.show{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;height:86vh;background:#fff;z-index:50;
+    border-radius:22px 22px 0 0;display:flex;flex-direction:column;
+    transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.8,.3,1);
+    box-shadow:0 -12px 40px rgba(15,23,42,.22)}
+  .sheet.open{transform:translateY(0)}
+  .sheet-head{padding:14px 14px 10px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .grabber{width:44px;height:4px;border-radius:99px;background:#d7dee8;margin:0 auto 12px}
+  .sheet-row{display:flex;gap:8px;align-items:center}
+  #search{flex:1 1 auto;min-width:0;border:1.5px solid var(--line);background:#f8fafc;border-radius:13px;padding:12px;
+    font-size:1rem;font-family:inherit;color:var(--ink)}
+  #search:focus{outline:none;border-color:var(--accent);background:#fff}
+  #sheetClose{flex:0 0 auto;border:0;background:#eef2f8;color:#334155;border-radius:13px;padding:0 16px;height:46px;
+    font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+  .sheet-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px calc(20px + env(safe-area-inset-bottom));flex:1 1 auto}
+  .group-title{font-size:.72rem;color:#94a3b8;font-weight:800;padding:12px 10px 6px;letter-spacing:.3px}
+  .opt{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:0;border-radius:12px;
+    padding:11px 10px;font-family:inherit;cursor:pointer;text-align:right;min-height:50px}
+  .opt:active{background:#f1f5f9}
+  .opt .code{font-weight:800;font-size:.95rem;min-width:52px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .opt .nm{font-size:.85rem;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .opt .flag{font-size:.7rem;color:#0f766e;font-weight:800;background:var(--accent-soft);border-radius:99px;padding:3px 8px}
+  .empty{padding:26px 12px;text-align:center;color:#94a3b8;font-size:.88rem}
+
+  @media (min-width:520px){
+    body{padding-top:34px}
+    h1{font-size:1.65rem}
+    .sheet{height:auto;max-height:80vh;border-radius:22px;left:50%;right:auto;bottom:auto;top:50%;
+      transform:translate(-50%,-46%) scale(.96);opacity:0;width:min(440px,92vw);
+      transition:transform .2s ease, opacity .2s ease}
+    .sheet.open{transform:translate(-50%,-50%) scale(1);opacity:1}
+    .grabber{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>محوّل العملات</h1>
+    <p class="sub">حوّل بين أي عملتين بأسعار محدّثة</p>
+  </header>
+
+  <section class="card" aria-label="بيانات التحويل">
+    <label class="lbl" for="amount">المبلغ</label>
+    <div class="inputwrap">
+      <input id="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1" aria-label="المبلغ">
+    </div>
+
+    <div class="pickers">
+      <div>
+        <label class="lbl">من</label>
+        <button class="picker" id="fromBtn" type="button" aria-haspopup="dialog">
+          <span class="p-code" id="fromCode">USD</span>
+          <span class="p-name" id="fromName">دولار أمريكي</span>
+        </button>
+      </div>
+      <button id="swap" type="button" aria-label="اعكس العملتين">⇄</button>
+      <div>
+        <label class="lbl">إلى</label>
+        <button class="picker" id="toBtn" type="button" aria-haspopup="dialog">
+          <span class="p-code" id="toCode">EGP</span>
+          <span class="p-name" id="toName">جنيه مصري</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="result" aria-live="polite" aria-atomic="true">
+    <div class="res-label" id="resLabel">—</div>
+    <div class="res-value" id="resValue">—</div>
+    <div class="res-unit" id="resUnit">—</div>
+    <div class="rate-line" id="rateLine"></div>
+  </section>
+
+  <p class="quick-title">مبالغ سريعة</p>
+  <section class="quick" id="quick" aria-label="مبالغ سريعة"></section>
+
+  <p class="note" id="note">الأسعار استرشادية وممكن تختلف بسيط عن البنك أو المحوّل اللي بتستخدمه.</p>
+  <div class="meta-row">
+    <p class="meta" id="meta" aria-live="polite">جاري تحميل الأسعار…</p>
+    <button id="refresh" type="button" aria-label="تحديث الأسعار">
+      <span class="spinner" aria-hidden="true"></span><span id="refreshText">تحديث</span>
+    </button>
+  </div>
+
+  <footer>صفحة بسيطة بدون تسجيل · تعمل على الموبايل</footer>
+</main>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="اختر العملة">
+  <div class="sheet-head">
+    <div class="grabber"></div>
+    <div class="sheet-row">
+      <input id="search" type="search" placeholder="ابحث بالاسم أو بالكود (USD)" autocomplete="off" aria-label="بحث عن عملة">
+      <button id="sheetClose" type="button">إغلاق</button>
+    </div>
+  </div>
+  <div class="sheet-list" id="sheetList"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API_URL = 'https://open.er-api.com/v6/latest/EGP';
+  var STORE_KEY = 'egpRatesV2';
+  var BASE = 'EGP';
+
+  // Curated order: what an Egyptian user reaches for first.
+  var COMMON = ['EGP','USD','EUR','GBP','SAR','AED','KWD','QAR','OMR','BHD','JOD','TRY','USD','CHF','CAD','AUD','CNY','JPY','INR','RUB'];
+  COMMON = COMMON.filter(function (c, i) { return COMMON.indexOf(c) === i; });
+
+  var AR = {
+    EGP:'جنيه مصري', USD:'دولار أمريكي', EUR:'يورو', GBP:'جنيه إسترليني', SAR:'ريال سعودي',
+    AED:'درهم إماراتي', KWD:'دينار كويتي', QAR:'ريال قطري', OMR:'ريال عماني', BHD:'دينار بحريني',
+    JOD:'دينار أردني', TRY:'ليرة تركية', CHF:'فرنك سويسري', CAD:'دولار كندي', AUD:'دولار أسترالي',
+    CNY:'يوان صيني', JPY:'ين ياباني', INR:'روبية هندية', PKR:'روبية باكستانية', RUB:'روبل روسي',
+    SEK:'كرونة سويدية', NOK:'كرونة نرويجية', DKK:'كرونة دنماركية', PLN:'زلوتي بولندي',
+    CZK:'كرونة تشيكية', HUF:'فورنت مجري', RON:'ليو روماني', ZAR:'راند جنوب أفريقي',
+    BRL:'ريال برازيلي', MXN:'بيزو مكسيكي', ARS:'بيزو أرجنتيني', CLP:'بيزو تشيلي',
+    COP:'بيزو كولومبي', SGD:'دولار سنغافوري', HKD:'دولار هونج كونج', MYR:'رينجيت ماليزي',
+    IDR:'روبية إندونيسية', THB:'بات تايلاندي', PHP:'بيزو فلبيني', KRW:'وون كوري',
+    TWD:'دولار تايواني', VND:'دونج فيتنامي', ILS:'شيكل إسرائيلي', LBP:'ليرة لبنانية',
+    IQD:'دينار عراقي', LYD:'دينار ليبي', TND:'دينار تونسي', DZD:'دينار جزائري',
+    MAD:'درهم مغربي', SDG:'جنيه سوداني', YER:'ريال يمني', SYP:'ليرة سورية',
+    IRR:'ريال إيراني', AFN:'أفغاني', NGN:'نايرا نيجيري', KES:'شلن كيني', GHS:'سيدي غاني',
+    ETB:'بير إثيوبي', UAH:'هريفنيا أوكراني', KZT:'تينج كازاخي', AZN:'مانات أذربيجاني',
+    GEL:'لاري جورجي', AMD:'درام أرميني', BDT:'تاكا بنغلاديشي', LKR:'روبية سريلانكية',
+    NPR:'روبية نيبالية', MMK:'كيات ميانمار', KHR:'رييل كمبودي', LAK:'كيب لاوسي',
+    MNT:'توغروغ منغولي', BGN:'ليف بلغاري', HRK:'كونا كرواتية', ISK:'كرونة آيسلندية',
+    RSD:'دينار صربي', ALL:'ليك ألباني', MKD:'دينار مقدوني', BAM:'مارك بوسني',
+    MDL:'ليو مولدوفي', BYN:'روبل بيلاروسي', NZD:'دولار نيوزيلندي', XCD:'دولار شرق الكاريبي'
+  };
+
+  var METALS = { XAU:1, XAG:1, XPT:1, XPD:1, XDR:1, XBT:1, XTS:1, XXX:1 };
+
+  var QUICK = [
+    { amount: 1, code: 'USD' },
+    { amount: 1, code: 'EUR' },
+    { amount: 100, code: 'SAR' },
+    { amount: 100, code: 'AED' },
+    { amount: 1, code: 'KWD' },
+    { amount: 1, code: 'GBP' }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var $amount = $('amount'), $fromBtn = $('fromBtn'), $toBtn = $('toBtn');
+  var $fromCode = $('fromCode'), $fromName = $('fromName');
+  var $toCode = $('toCode'), $toName = $('toName');
+  var $swap = $('swap'), $quick = $('quick');
+  var $resLabel = $('resLabel'), $resValue = $('resValue'), $resUnit = $('resUnit'), $rateLine = $('rateLine');
+  var $meta = $('meta'), $refresh = $('refresh'), $refreshText = $('refreshText');
+  var $sheet = $('sheet'), $backdrop = $('backdrop'), $search = $('search'), $sheetList = $('sheetList'), $sheetClose = $('sheetClose');
+
+  var state = {
+    rates: null,       // units of currency per 1 BASE
+    apiUpdated: null,  // unix seconds reported by the API
+    fetchedAt: null,   // ms when fetched
+    fromCache: false,
+    from: 'USD',
+    to: 'EGP',
+    sheetFor: 'from'
+  };
+
+  var requestInFlight = false;
+  var dn = null;
+  try {
+    if (typeof Intl !== 'undefined' && Intl.DisplayNames) {
+      dn = new Intl.DisplayNames(['ar'], { type: 'currency' });
+    }
+  } catch (e) { dn = null; }
+
+  function nameOf(code) {
+    if (AR[code]) return AR[code];
+    if (dn) {
+      try {
+        var n = dn.of(code);
+        if (n && n !== code) return n;
+      } catch (e) {}
+    }
+    return code;
+  }
+
+  function toLatinDigits(s) {
+    return String(s)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+  }
+
+  function parseAmount() {
+    var raw = toLatinDigits($amount.value || '').replace(/[^\d.,-]/g, '').replace(/,/g, '');
+    var n = parseFloat(raw);
+    if (!isFinite(n) || n < 0) return null;
+    return n;
+  }
+
+  function fmt(n) {
+    if (!isFinite(n)) return '—';
+    var a = Math.abs(n), opts;
+    if (a >= 1) opts = { maximumFractionDigits: 2, minimumFractionDigits: 0 };
+    else if (a >= 0.01) opts = { maximumFractionDigits: 4, minimumFractionDigits: 0 };
+    else if (a === 0) opts = { maximumFractionDigits: 0 };
+    else opts = { maximumSignificantDigits: 4 };
+    try {
+      return new Intl.NumberFormat('en-US', opts).format(n);
+    } catch (e) { return String(n); }
+  }
+
+  function fmtInt(n) {
+    try { return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n); }
+    catch (e) { return String(n); }
+  }
+
+  function stamp(ms) {
+    if (!ms) return '';
+    try {
+      return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+        day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo'
+      }).format(new Date(ms));
+    } catch (e) { return new Date(ms).toLocaleString(); }
+  }
+
+  function rateOf(code) {
+    if (!state.rates) return null;
+    if (code === BASE) return 1;
+    var r = state.rates[code];
+    return (typeof r === 'number' && r > 0) ? r : null;
+  }
+
+  function availableCodes() {
+    var codes = [];
+    if (!state.rates) return codes;
+    for (var k in state.rates) {
+      if (!Object.prototype.hasOwnProperty.call(state.rates, k)) continue;
+      if (METALS[k]) continue;
+      if (!(state.rates[k] > 0)) continue;
+      codes.push(k);
+    }
+    codes.push(BASE);
+    return codes.filter(function (c, i) { return codes.indexOf(c) === i; });
+  }
+
+  function paintPickers() {
+    $fromCode.textContent = state.from;
+    $fromName.textContent = nameOf(state.from);
+    $toCode.textContent = state.to;
+    $toName.textContent = nameOf(state.to);
+  }
+
+  function buildQuick() {
+    var html = '';
+    for (var i = 0; i < QUICK.length; i++) {
+      var q = QUICK[i];
+      html += '<button class="chip" type="button" data-amount="' + q.amount + '" data-code="' + q.code + '">' +
+        fmtInt(q.amount) + ' ' + nameOf(q.code) + '</button>';
+    }
+    $quick.innerHTML = html;
+  }
+
+  function render() {
+    var amount = parseAmount();
+    var rFrom = rateOf(state.from);
+    var rTo = rateOf(state.to);
+    var fromName = nameOf(state.from), toName = nameOf(state.to);
+
+    $resLabel.textContent = amount === null ? 'اكتب المبلغ' :
+      (fmt(amount) + ' ' + fromName + ' =');
+    $resUnit.innerHTML = '<b>' + toName + ' (' + state.to + ')</b>';
+
+    var chips = $quick.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-code') === state.from &&
+        Number(chips[i].getAttribute('data-amount')) === amount;
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    if (amount === null) {
+      $resValue.textContent = '—';
+      $rateLine.textContent = 'اكتب مبلغ صحيح بالأرقام';
+      return;
+    }
+    if (rFrom === null || rTo === null) {
+      $resValue.textContent = '—';
+      $rateLine.textContent = state.rates ? 'سعر العملة مش متاح دلوقتي' : 'الأسعار لسه بتتحمّل';
+      return;
+    }
+
+    var perUnit = rTo / rFrom;      // units of "to" per 1 unit of "from"
+    var value = amount * perUnit;
+    $resValue.textContent = fmt(value);
+
+    var inv = perUnit > 0 ? (1 / perUnit) : 0;
+    // Latin-only line: keep it LTR so numbers and codes don't flip inside the RTL page.
+    $rateLine.innerHTML = '<span dir="ltr">1 ' + state.from + ' = ' + fmt(perUnit) + ' ' + state.to +
+      ' · 1 ' + state.to + ' = ' + fmt(inv) + ' ' + state.from + '</span>';
+  }
+
+  function setMeta(html, kind) {
+    $meta.className = 'meta' + (kind ? ' ' + kind : '');
+    $meta.innerHTML = html;
+  }
+
+  function renderMeta() {
+    if (!state.rates) { setMeta('جاري تحميل الأسعار…'); return; }
+    var src = state.apiUpdated ? stamp(state.apiUpdated * 1000) : 'غير معروف';
+    if (state.fromCache) {
+      setMeta('<b>مفيش اتصال بالإنترنت دلوقتي.</b> دي آخر أسعار محفوظة على جهازك من ' + src +
+        ' · محفوظة ' + stamp(state.fetchedAt) + '.', 'warn');
+    } else {
+      setMeta('آخر تحديث من مزوّد الأسعار: <b>' + src + '</b> · تم التحديث ' + stamp(state.fetchedAt));
+    }
+  }
+
+  function applyData(data, fromCache) {
+    state.rates = data.rates;
+    state.apiUpdated = data.apiUpdated || null;
+    state.fetchedAt = data.fetchedAt || Date.now();
+    state.fromCache = !!fromCache;
+    if (!state.rates[state.from]) state.from = 'USD';
+    if (!state.rates[state.to] && state.to !== BASE) state.to = BASE;
+    paintPickers();
+    render();
+    renderMeta();
+  }
+
+  function saveLocal(payload) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(payload)); } catch (e) {}
+  }
+
+  function readLocal() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.rates || typeof o.rates !== 'object') return null;
+      if (!(o.rates.USD > 0)) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+
+  function loadRates() {
+    if (requestInFlight) return;
+    requestInFlight = true;
+    $refresh.disabled = true;
+    $refresh.setAttribute('aria-busy', 'true');
+    $refreshText.textContent = 'جاري التحديث…';
+
+    var cached = readLocal();
+    if (cached) applyData(cached, true);
+
+    var done = function () {
+      requestInFlight = false;
+      $refresh.disabled = false;
+      $refresh.removeAttribute('aria-busy');
+      $refreshText.textContent = 'تحديث';
+    };
+
+    if (typeof fetch !== 'function') {
+      if (!cached) setMeta('المتصفح مش بيدعم تحميل الأسعار.', 'err');
+      done();
+      return;
+    }
+
+    fetch(API_URL, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        if (!json || json.result !== 'success' || !json.rates || !(json.rates.USD > 0)) {
+          throw new Error('bad payload');
+        }
+        var payload = { base: BASE, rates: json.rates, apiUpdated: json.time_last_update_unix || null, fetchedAt: Date.now() };
+        saveLocal(payload);
+        applyData(payload, false);
+        done();
+      })
+      .catch(function () {
+        var fallback = readLocal();
+        if (fallback) {
+          applyData(fallback, true);
+        } else {
+          state.rates = null;
+          state.fromCache = false;
+          render();
+          setMeta('تعذّر تحميل الأسعار ومفيش نسخة محفوظة على جهازك. اتأكد من الإنترنت وجرّب تحديث الأسعار مرة تانية.', 'err');
+        }
+        done();
+      });
+  }
+
+  function setPair(from, to) {
+    state.from = from;
+    state.to = to;
+    paintPickers();
+    render();
+  }
+
+  /* ---------- currency sheet ---------- */
+
+  function buildList(query) {
+    var q = toLatinDigits(query || '').trim().toLowerCase();
+    var all = availableCodes();
+    var matches = function (code) {
+      if (!q) return true;
+      return code.toLowerCase().indexOf(q) !== -1 ||
+             nameOf(code).toLowerCase().indexOf(q) !== -1 ||
+             (AR[code] && AR[code].toLowerCase().indexOf(q) !== -1);
+    };
+
+    var commonList = COMMON.filter(function (c) { return all.indexOf(c) !== -1 && matches(c); });
+    var restList = all.filter(function (c) { return COMMON.indexOf(c) === -1 && matches(c); }).sort();
+
+    var current = state.sheetFor === 'from' ? state.from : state.to;
+    var html = '';
+
+    function opt(code) {
+      var isCur = code === current;
+      return '<button class="opt" type="button" data-code="' + code + '">' +
+        '<span class="code">' + code + '</span>' +
+        '<span class="nm">' + nameOf(code) + '</span>' +
+        (isCur ? '<span class="flag">الحالية</span>' : '') +
+        '</button>';
+    }
+
+    if (commonList.length) {
+      html += '<div class="group-title">عملات شائعة</div>';
+      for (var i = 0; i < commonList.length; i++) html += opt(commonList[i]);
+    }
+    if (restList.length) {
+      html += '<div class="group-title">كل العملات</div>';
+      for (var j = 0; j < restList.length; j++) html += opt(restList[j]);
+    }
+    if (!commonList.length && !restList.length) {
+      html = '<div class="empty">مفيش عملة بالاسم أو الكود ده</div>';
+    }
+    $sheetList.innerHTML = html;
+  }
+
+  function openSheet(which) {
+    state.sheetFor = which;
+    $search.value = '';
+    buildList('');
+    $sheet.classList.add('open');
+    $backdrop.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { try { $search.focus(); } catch (e) {} }, 120);
+  }
+
+  function closeSheet() {
+    $sheet.classList.remove('open');
+    $backdrop.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  function choose(code) {
+    if (state.sheetFor === 'from') {
+      if (code === state.to) state.to = state.from;
+      state.from = code;
+    } else {
+      if (code === state.from) state.from = state.to;
+      state.to = code;
+    }
+    paintPickers();
+    render();
+    closeSheet();
+  }
+
+  /* ---------- events ---------- */
+
+  $amount.addEventListener('input', render);
+  $amount.addEventListener('focus', function () { try { $amount.select(); } catch (e) {} });
+
+  $swap.addEventListener('click', function () {
+    var f = state.from;
+    state.from = state.to;
+    state.to = f;
+    paintPickers();
+    render();
+  });
+
+  $quick.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('.chip') : null;
+    if (!btn) return;
+    $amount.value = btn.getAttribute('data-amount');
+    state.from = btn.getAttribute('data-code');
+    if (state.to === state.from) state.to = (state.from === BASE ? 'USD' : BASE);
+    paintPickers();
+    render();
+  });
+
+  $fromBtn.addEventListener('click', function () { openSheet('from'); });
+  $toBtn.addEventListener('click', function () { openSheet('to'); });
+  $sheetClose.addEventListener('click', closeSheet);
+  $backdrop.addEventListener('click', closeSheet);
+  $search.addEventListener('input', function () { buildList($search.value); });
+  $sheetList.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('.opt') : null;
+    if (btn) choose(btn.getAttribute('data-code'));
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && $sheet.classList.contains('open')) closeSheet();
+  });
+  $refresh.addEventListener('click', loadRates);
+  window.setInterval(function () {
+    if (document.visibilityState === 'visible') loadRates();
+  }, 15 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') loadRates();
+  });
+
+  /* ---------- boot ---------- */
+
+  buildQuick();
+  paintPickers();
+  render();
+  loadRates();
+
+  // Small hooks so an automated check can exercise the offline path.
+  window.__fx = {
+    state: state, applyData: applyData, render: render, renderMeta: renderMeta,
+    loadRates: loadRates, readLocal: readLocal, setPair: setPair,
+    setAmount: function (v) { $amount.value = v; render(); },
+    openSheet: openSheet, closeSheet: closeSheet, choose: choose, buildList: buildList
+  };
+})();
+</script>
+</body>
+</html>
