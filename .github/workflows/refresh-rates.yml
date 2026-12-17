@@ -1,0 +1,28 @@
+name: Refresh rates snapshot
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the snapshot embedded in index.html
+        run: python3 scripts/update-snapshot.py
+      - name: Commit if the numbers changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "snapshot already current"
+          else
+            git commit -m "Refresh rates snapshot"
+            git push
+          fi
