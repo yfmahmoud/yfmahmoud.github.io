@@ -61,11 +61,150 @@
   });
 })();
 </script>
+<script>
+  try {
+    if (!localStorage.getItem('splashSeen')) document.documentElement.classList.add('splash-on');
+  } catch (e) {}
+</script>
 <link rel="stylesheet" href="/styles.css">
+<style>
+  /* ---- first-visit splash (home page only) ---- */
+  #splash{display:none}
+  html.splash-on #splash{display:block}
+  #splash .sp-screen{
+    min-height:calc(100svh - 18px - env(safe-area-inset-top));
+    display:flex;flex-direction:column;gap:18px;
+  }
+  #splash .sp-top{position:relative;min-height:44px}
+  #splash #splashToggle{
+    position:absolute;inset-inline-end:0;top:0;display:grid;place-items:center;width:44px;height:44px;
+    background:var(--card);color:var(--accent);border:1px solid var(--line);border-radius:14px;
+    cursor:pointer;box-shadow:var(--shadow);padding:0;
+  }
+  #splash #splashToggle svg{width:20px;height:20px}
+  #splash #splashToggle .sun{display:none}
+  [data-theme="dark"] #splash #splashToggle .sun{display:block}
+  [data-theme="dark"] #splash #splashToggle .moon{display:none}
+  #splash .sp-main{
+    flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;
+    gap:clamp(18px,3.4vh,28px);padding-bottom:10px;
+  }
+  #splash .sp-hero{
+    border-radius:20px;overflow:hidden;
+    background:linear-gradient(160deg,#0f172a 0%,#123048 55%,#0f766e 140%);
+    box-shadow:0 14px 34px rgba(15,23,42,.22), inset 0 0 0 1px rgba(236,253,249,.07);
+  }
+  [data-theme="dark"] #splash .sp-hero{box-shadow:0 14px 34px rgba(0,0,0,.42), inset 0 0 0 1px rgba(236,253,249,.09)}
+  #splash .sp-hero svg{display:block;width:100%;height:auto}
+  #splash .sp-hello{
+    margin:0;text-align:center;font-size:clamp(2.45rem,12.4vw,3.1rem);
+    font-weight:800;letter-spacing:-1px;line-height:1.1;
+  }
+  #splash .sp-welcome{
+    margin:4px 0 0;text-align:center;font-size:.95rem;font-weight:700;letter-spacing:.2em;
+    color:var(--accent);text-transform:uppercase;padding-inline-start:.2em;
+  }
+  #splash .sp-tagline{
+    margin:12px auto 0;max-width:30ch;text-align:center;font-size:.88rem;line-height:1.75;color:var(--muted);
+  }
+  #splash .sp-cta{margin-top:clamp(2px,1.4vh,12px)}
+  #splash .sp-start{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;min-height:56px;border:0;border-radius:16px;
+    background:var(--accent);color:#f8fafc;
+    font-family:inherit;font-size:1.05rem;font-weight:800;letter-spacing:.2px;
+    cursor:pointer;box-shadow:0 10px 22px rgba(15,118,110,.30);
+    touch-action:manipulation;
+    transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  [data-theme="dark"] #splash .sp-start{color:#08211f;box-shadow:0 10px 22px rgba(105,223,200,.16)}
+  #splash .sp-start svg{width:20px;height:20px;flex:0 0 auto}
+  #splash .sp-start:active{transform:translateY(1px) scale(.994);filter:brightness(.97)}
+</style>
+
 
 </head>
 <body>
 <main class="wrap">
+  <section class="splash" id="splash" aria-label="مرحبا">
+    <div class="sp-screen">
+      <div class="sp-top">
+        <button id="splashToggle" type="button" aria-label="الوضع الليلي" aria-pressed="false" title="الوضع الليلي">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.9 14.3A9 9 0 0 1 9.7 3.1a9.1 9.1 0 1 0 11.2 11.2Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+        </button>
+      </div>
+
+      <div class="sp-main">
+        <div class="sp-hero">
+          <svg viewBox="0 0 340 240" role="img" aria-label="عملتان مع سهمي تحويل بينهما">
+            <defs>
+              <radialGradient id="spGlowMint" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#69dfc8" stop-opacity=".24"/>
+                <stop offset="100%" stop-color="#69dfc8" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="spGlowTeal" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0f766e" stop-opacity=".5"/>
+                <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="spFaceUsd" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#dbe4ef"/>
+              </linearGradient>
+              <linearGradient id="spFaceGbp" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9bf3e1"/>
+                <stop offset="100%" stop-color="#41c2ab"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="88" cy="126" rx="152" ry="114" fill="url(#spGlowTeal)"/>
+            <ellipse cx="252" cy="104" rx="128" ry="102" fill="url(#spGlowMint)"/>
+            <ellipse cx="170" cy="120" rx="154" ry="101" fill="none" stroke="#ecfdf9" stroke-opacity=".11"
+                     stroke-dasharray="1.5 8" stroke-linecap="round"/>
+            <g>
+              <circle cx="92" cy="117" r="47" fill="#040a12" opacity=".26"/>
+              <circle cx="92" cy="110" r="47" fill="url(#spFaceUsd)"/>
+              <circle cx="92" cy="110" r="38" fill="none" stroke="#0f766e" stroke-opacity=".3" stroke-width="2"/>
+              <text x="92" y="111" text-anchor="middle" dominant-baseline="central"
+                    font-size="48" font-weight="800" fill="#0f766e">$</text>
+            </g>
+            <g>
+              <circle cx="248" cy="133" r="47" fill="#040a12" opacity=".26"/>
+              <circle cx="248" cy="126" r="47" fill="url(#spFaceGbp)"/>
+              <circle cx="248" cy="126" r="38" fill="none" stroke="#0f172a" stroke-opacity=".2" stroke-width="2"/>
+              <text x="248" y="128" text-anchor="middle" dominant-baseline="central"
+                    font-size="50" font-weight="800" fill="#0f172a">£</text>
+            </g>
+            <g transform="translate(170,118)">
+              <circle r="22" fill="#0b1220" stroke="#69dfc8" stroke-opacity=".6" stroke-width="1.5"/>
+              <g fill="none" stroke="#69dfc8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M-9 -4.6H6.2"/>
+                <path d="M2.9 -8 6.9 -4.6 2.9 -1.2"/>
+                <path d="M9 4.6H-6.2"/>
+                <path d="M-2.9 1.2 -6.9 4.6 -2.9 8"/>
+              </g>
+            </g>
+            <path d="M44 46q1.3 5.4 6.7 6.7-5.4 1.3-6.7 6.7-1.3-5.4-6.7-6.7 5.4-1.3 6.7-6.7z" fill="#ecfdf9" opacity=".5"/>
+            <path d="M302 174q1.2 4.8 6 6-4.8 1.2-6 6-1.2-4.8-6-6 4.8-1.2 6-6z" fill="#ecfdf9" opacity=".42"/>
+            <circle cx="314" cy="58" r="2.6" fill="#69dfc8" opacity=".55"/>
+            <circle cx="32" cy="186" r="2.2" fill="#69dfc8" opacity=".4"/>
+          </svg>
+        </div>
+
+        <div>
+          <h2 class="sp-hello">مرحبا</h2>
+          <p class="sp-welcome">Welcome</p>
+          <p class="sp-tagline">حوّل بين أي عملتين بأسعار محدّثة</p>
+        </div>
+
+        <div class="sp-cta">
+          <button class="sp-start" id="splashStart" type="button">
+            ابدأ
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
   <!-- site-nav:start -->
 <nav class="site-nav" aria-label="صفحات أسعار العملات"><a href="/" aria-current="page">المحوّل</a><a href="/usd.html">الدولار</a><a href="/eur.html">اليورو</a><a href="/sar.html">الريال</a><a href="/aed.html">الدرهم</a><a href="/kwd.html">الدينار</a><a href="/gbp.html">الإسترليني</a></nav>
   <!-- site-nav:end -->
@@ -1206,6 +1345,37 @@
     openSheet: openSheet, closeSheet: closeSheet, choose: choose, buildList: buildList
   };
 })();
+</script>
+<script>
+  var splashEl = document.getElementById('splash');
+  var splashToggle = document.getElementById('splashToggle');
+  var splashStart = document.getElementById('splashStart');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function splashPaintTheme(next) {
+    var root = document.documentElement;
+    root.dataset.theme = next;
+    if (themeMeta) themeMeta.content = next === 'dark' ? '#0b1220' : '#eef2f8';
+    var mainToggle = document.getElementById('themeToggle');
+    if (mainToggle) mainToggle.setAttribute('aria-pressed', String(next === 'dark'));
+    if (splashToggle) splashToggle.setAttribute('aria-pressed', String(next === 'dark'));
+  }
+  if (splashToggle) {
+    splashToggle.setAttribute('aria-pressed',
+      String(document.documentElement.dataset.theme === 'dark'));
+    splashToggle.addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('currencyTheme', next); } catch (e) {}
+      splashPaintTheme(next);
+    });
+  }
+  if (splashStart) {
+    splashStart.addEventListener('click', function () {
+      try { localStorage.setItem('splashSeen', '1'); } catch (e) {}
+      if (splashEl) splashEl.style.display = 'none';
+      document.documentElement.classList.remove('splash-on');
+      window.scrollTo(0, 0);
+    });
+  }
 </script>
 </body>
 </html>
