@@ -69,10 +69,16 @@
 <link rel="stylesheet" href="/styles.css">
 <style>
   /* ---- first-visit splash (home page only) ---- */
-  #splash{display:none;position:relative;z-index:60}
-  html.splash-on #splash{display:block}
+  #splash{display:none}
+  /* while the start screen is up it owns the viewport: the page behind cannot scroll or peek through */
+  html.splash-on,html.splash-on body{overflow:hidden;height:100%;overscroll-behavior:none}
+  html.splash-on #splash{
+    display:block;position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;
+    background:radial-gradient(100% 540px at 50% 0%, var(--overlay), transparent), var(--bg);
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
   #splash .sp-screen{
-    min-height:calc(100svh - 18px - env(safe-area-inset-top));
+    max-width:460px;margin:0 auto;min-height:100%;
     display:flex;flex-direction:column;gap:18px;
   }
   #splash .sp-top{position:relative;min-height:44px}
