@@ -10,7 +10,7 @@
   gtag('config', 'G-ZDR8NMQ0H1');
 </script>
 <meta name="google-site-verification" content="7iPRquVxQegDCu4F63mWD1sURFtztdKhK88VXP1Z618">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#eef2f8">
 <meta name="description" content="حوّل الدولار الأمريكي إلى الجنيه المصري بسرعة، وتابع أسعار الصرف عبر محوّل عملات بسيط.">
 <meta property="og:title" content="سعر الدولار بالجنيه المصري - محوّل العملات">
@@ -68,6 +68,8 @@
 </script>
 <link rel="stylesheet" href="/styles.css">
 <style>
+  /* no zoom anywhere: pinch, double tap or keyboard. pan-x pan-y keeps normal scrolling */
+  html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   /* ---- first-visit splash (home page only) ---- */
   #splash{display:none}
   /* while the start screen is up it owns the viewport: the page behind cannot scroll or peek through */
@@ -1354,6 +1356,15 @@
     openSheet: openSheet, closeSheet: closeSheet, choose: choose, buildList: buildList
   };
 })();
+</script>
+<script>
+  // iOS Safari ignores user-scalable=no; these stop its pinch gesture and two-finger moves
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {
+    document.addEventListener(name, function (event) { event.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1) event.preventDefault();
+  }, { passive: false });
 </script>
 <script>
   var splashEl = document.getElementById('splash');
