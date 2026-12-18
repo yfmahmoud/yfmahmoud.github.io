@@ -120,6 +120,9 @@
   [data-theme="dark"] #splash .sp-start{color:#08211f;box-shadow:0 10px 22px rgba(105,223,200,.16)}
   #splash .sp-start svg{width:20px;height:20px;flex:0 0 auto}
   #splash .sp-start:active{transform:translateY(1px) scale(.994);filter:brightness(.97)}
+  /* the closed picker sheet stays on top (z-index 50, opacity 0) from 520px up and used to eat clicks
+     on everything under it; when it is not open it should not be in the way at all */
+  .sheet:not(.open){pointer-events:none}
 </style>
 
 
