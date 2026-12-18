@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شات — محادثات بالكود</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#128c7e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="شات">
+<style>
+:root{
+  --bg:#f0f2f5; --panel:#ffffff; --line:#e3e7eb; --text:#111b21; --muted:#667781;
+  --brand:#128c7e; --brand-2:#0f7a6d; --mine:#d9fdd3; --theirs:#ffffff;
+  --shadow:0 1px 2px rgba(11,20,26,.08);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.hidden{display:none !important}
+
+/* ===== login ===== */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(160deg,#0f7a6d 0%,#128c7e 45%,#1fa892 100%)}
+.card{background:var(--panel);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.18);
+  width:100%;max-width:420px;padding:28px 22px}
+.logo{width:72px;height:72px;border-radius:20px;display:block;margin:0 auto 14px}
+.card h1{font-size:24px;margin:0 0 6px;text-align:center}
+.card p.sub{color:var(--muted);font-size:14px;line-height:1.7;text-align:center;margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:#374151}
+.field{margin-bottom:16px}
+.field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+  font-size:16px;background:#fbfcfd;outline:none;transition:.15s}
+.field input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(18,140,126,.12)}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;
+  font-size:16px;font-weight:700;transition:.15s}
+.btn:hover{background:var(--brand-2)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:#eef2f4;color:var(--text)}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:14px}
+.err{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.err:empty{display:none}
+
+/* ===== app ===== */
+#app{height:100%;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--brand);
+  color:#fff;padding-top:calc(10px + env(safe-area-inset-top))}
+.topbar .brand{font-weight:700;font-size:17px}
+.codechip{margin-inline-start:auto;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);
+  border:0;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;letter-spacing:.5px}
+.iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;width:36px;height:36px;
+  display:grid;place-items:center;font-size:16px}
+.iconbtn.on{background:#fff;color:var(--brand)}
+
+.main{flex:1;display:flex;min-height:0}
+.sidebar{width:320px;background:var(--panel);border-inline-end:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0}
+.sidebar .head{padding:14px;border-bottom:1px solid var(--line)}
+.sidebar .head h2{margin:0 0 10px;font-size:15px}
+.newchat{display:flex;gap:8px}
+.newchat input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fbfcfd;outline:none}
+.newchat input:focus{border-color:var(--brand)}
+.newchat button{padding:10px 14px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;font-size:13px}
+.threads{flex:1;overflow:auto}
+.thread{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #f2f4f6;align-items:center;cursor:pointer}
+.thread:hover{background:#f7f9fa}
+.thread.active{background:#eef7f5}
+.avatar{width:44px;height:44px;border-radius:50%;background:#d7ece8;color:var(--brand-2);
+  display:grid;place-items:center;font-weight:700;font-size:16px;flex:0 0 auto}
+.thread .meta{min-width:0;flex:1}
+.thread .name{font-weight:700;font-size:14.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread .last{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread .time{font-size:11.5px;color:var(--muted);align-self:flex-start;padding-top:3px}
+.empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8}
+
+.chatpane{flex:1;display:flex;flex-direction:column;min-width:0;background:#efeae2;position:relative}
+.chatpane.empty-state{align-items:center;justify-content:center;background:#f0f2f5}
+.chathead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.chathead .who{flex:1;min-width:0}
+.chathead .who b{display:block;font-size:15px}
+.chathead .who span{font-size:12px;color:var(--muted);letter-spacing:.5px}
+.backbtn{display:none;background:#eef2f4;border:0;border-radius:10px;padding:8px 10px;font-size:15px}
+.msgs{flex:1;overflow-y:auto;padding:16px 12px 8px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:78%;padding:8px 11px 6px;border-radius:12px;background:var(--theirs);box-shadow:var(--shadow);
+  font-size:15px;line-height:1.55;align-self:flex-start;word-wrap:break-word;white-space:pre-wrap;position:relative}
+.msg.me{background:var(--mine);align-self:flex-end}
+.msg .t{display:block;font-size:10.5px;color:#667781;text-align:end;margin-top:3px}
+.daysep{align-self:center;background:#e2e8ea;color:#5b6b73;font-size:11.5px;padding:4px 10px;border-radius:999px;margin:8px 0}
+.composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:15px;
+  max-height:120px;outline:none;background:#fbfcfd;line-height:1.5}
+.composer textarea:focus{border-color:var(--brand)}
+.sendbtn{border:0;border-radius:50%;width:46px;height:46px;background:var(--brand);color:#fff;font-size:18px;display:grid;place-items:center}
+.sendbtn:disabled{opacity:.55}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;
+  padding:11px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+@media (max-width:760px){
+  .sidebar{width:100%}
+  .main.chat-open .sidebar{display:none}
+  .main:not(.chat-open) .chatpane{display:none}
+  .backbtn{display:block}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card">
+    <img class="logo" src="icon.svg" alt="">
+    <h1>شات</h1>
+    <p class="sub">محادثات بينك وبين أصحابك.<br>كل واحد ليه كوده، تفتح محادثة بكود صاحبك.</p>
+    <div class="err" id="loginErr"></div>
+    <div class="field">
+      <label for="codeIn">الكود بتاعك</label>
+      <input id="codeIn" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="مثال: AHMED2026">
+    </div>
+    <div class="field">
+      <label for="nameIn">اسمك</label>
+      <input id="nameIn" autocomplete="nickname" placeholder="اسمك اللي هيظهر لأصحابك">
+    </div>
+    <button class="btn" id="loginBtn">دخول</button>
+    <p class="hint">الكود من ٤ حروف أو أرقام على الأقل. الكود ده هو مفتاحك: أي حد يعرفه يقدر يفتح محادثاتك، فمتديش لحد.</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="topbar">
+    <span class="brand">شات</span>
+    <button class="codechip" id="myCode" title="انسخ كودك"><span id="myCodeText"></span><span>⧉</span></button>
+    <button class="iconbtn" id="bellBtn" title="الإشعارات">🔔</button>
+    <button class="iconbtn" id="outBtn" title="خروج">⎋</button>
+  </div>
+  <div class="main" id="main">
+    <aside class="sidebar">
+      <div class="head">
+        <h2>المحادثات</h2>
+        <div class="newchat">
+          <input id="newCode" placeholder="كود صاحبك" autocapitalize="characters" spellcheck="false">
+          <button id="newBtn">فتح</button>
+        </div>
+      </div>
+      <div class="threads" id="threads"></div>
+    </aside>
+    <section class="chatpane empty-state" id="chatpane">
+      <div class="empty">اختار محادثة من اليمين،<br>أو اكتب كود صاحبك فوق وابدأ.</div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB = 'https://cukmdaftavjevqrxlxfy.supabase.co';
+const KEY = 'sb_publishable_6fzWf2wubtwwXyyef_9bYA_aXUgOeuu';
+const VAPID = 'BKXvyuj4XP3i0W_6yzUiLFyOkYaOOEeZ_0qZhzjW6RRFvHdhuBTAe6FpNhe7tzthWLT-BMryoKhVcQQcWkhfBV4';
+const H = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+
+const $ = (s) => document.querySelector(s);
+let me = null;
+try { me = JSON.parse(localStorage.getItem('chat_me') || 'null'); } catch (e) { me = null; }
+let cur = null;           // { code, name }
+let pollT = null, pollL = null, lastRender = '';
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function norm(s) { return (s || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); }
+function esc(s) { return (s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+async function rpc(fn, args) {
+  const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H, body: JSON.stringify(args || {}) });
+  const t = await r.text();
+  if (!r.ok) throw new Error(friendly(t));
+  return t ? JSON.parse(t) : null;
+}
+function friendly(t) {
+  const m = (t || '') + '';
+  if (m.includes('bad_code')) return 'الكود مش موجود. اتأكد منه أو سجّل من جديد.';
+  if (m.includes('no_such_friend')) return 'مفيش حد مسجل بالكود ده.';
+  if (m.includes('code_too_short')) return 'الكود لازم ٤ حروف أو أرقام على الأقل.';
+  if (m.includes('empty')) return 'اكتب رسالة الأول.';
+  if (m.includes('too_long')) return 'الرسالة طويلة أوي.';
+  return 'حصل خطأ في الاتصال، جرب تاني.';
+}
+function timeStr(iso) {
+  const d = new Date(iso);
+  return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+}
+function dayStr(iso) {
+  const d = new Date(iso), n = new Date();
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(d, n)) return 'النهاردة';
+  const y = new Date(n.getTime() - 86400000);
+  if (same(d, y)) return 'امبارح';
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* ---------- login ---------- */
+$('#loginBtn').onclick = doLogin;
+$('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#nameIn').focus(); });
+$('#nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+async function doLogin() {
+  const code = norm($('#codeIn').value);
+  const name = $('#nameIn').value.trim();
+  const err = $('#loginErr'); err.textContent = '';
+  if (code.length < 4) { err.textContent = 'الكود لازم ٤ حروف أو أرقام على الأقل.'; return; }
+  if (!name) { err.textContent = 'اكتب اسمك.'; return; }
+  const b = $('#loginBtn'); b.disabled = true; b.textContent = 'جاري الدخول…';
+  try {
+    const p = await rpc('chat_register', { p_code: code, p_name: name });
+    me = { code: p.code, name: p.name };
+    localStorage.setItem('chat_me', JSON.stringify(me));
+    start();
+  } catch (e) {
+    err.textContent = e.message;
+  } finally {
+    b.disabled = false; b.textContent = 'دخول';
+  }
+}
+
+/* ---------- app ---------- */
+function start() {
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#myCodeText').textContent = me.code;
+  $('#nameIn').value = me.name || '';
+  loadThreads();
+  clearInterval(pollL);
+  pollL = setInterval(() => { if (document.visibilityState === 'visible') loadThreads(); }, 4000);
+  registerSW();
+  const to = norm(new URLSearchParams(location.search).get('to') || '');
+  if (to) openChat(to);
+}
+
+$('#outBtn').onclick = () => {
+  localStorage.removeItem('chat_me'); location.href = location.pathname;
+};
+$('#myCode').onclick = async () => {
+  try { await navigator.clipboard.writeText(me.code); toast('اتنسخ الكود: ' + me.code); }
+  catch (e) { toast('كودك: ' + me.code); }
+};
+
+async function loadThreads() {
+  try {
+    const rows = await rpc('chat_threads', { p_code: me.code });
+    const box = $('#threads');
+    if (!rows || !rows.length) {
+      box.innerHTML = '<div class="empty">لسه مفيش محادثات.<br>اكتب كود صاحبك فوق وابدأ.</div>';
+      return;
+    }
+    box.innerHTML = rows.map(r => `
+      <div class="thread ${cur && cur.code === r.other_code ? 'active' : ''}" data-code="${esc(r.other_code)}" data-name="${esc(r.other_name)}">
+        <div class="avatar">${esc((r.other_name || r.other_code).slice(0, 2))}</div>
+        <div class="meta">
+          <div class="name">${esc(r.other_name || r.other_code)}</div>
+          <div class="last">${r.last_from === me.code ? 'أنت: ' : ''}${esc(r.last_body || '')}</div>
+        </div>
+        <div class="time">${r.last_at ? timeStr(r.last_at) : ''}</div>
+      </div>`).join('');
+    box.querySelectorAll('.thread').forEach(el => {
+      el.onclick = () => openChat(el.dataset.code, el.dataset.name);
+    });
+  } catch (e) { /* silent */ }
+}
+
+$('#newBtn').onclick = openNew;
+$('#newCode').addEventListener('keydown', e => { if (e.key === 'Enter') openNew(); });
+
+async function openNew() {
+  const code = norm($('#newCode').value);
+  if (code.length < 4) { toast('اكتب كود صحيح'); return; }
+  if (code === me.code) { toast('ده كودك أنت'); return; }
+  try {
+    const name = await rpc('chat_lookup', { p_code: me.code, p_other: code });
+    if (!name) { toast('مفيش حد مسجل بالكود ده'); return; }
+    $('#newCode').value = '';
+    openChat(code, name);
+  } catch (e) { toast(e.message); }
+}
+
+function openChat(code, name) {
+  cur = { code: code, name: name || code };
+  history.replaceState(null, '', location.pathname + '?to=' + encodeURIComponent(code));
+  $('#main').classList.add('chat-open');
+  $('#chatpane').classList.remove('empty-state');
+  $('#chatpane').innerHTML = `
+    <div class="chathead">
+      <button class="backbtn" id="backBtn">→</button>
+      <div class="avatar">${esc(cur.name.slice(0, 2))}</div>
+      <div class="who"><b>${esc(cur.name)}</b><span>${esc(cur.code)}</span></div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="اكتب رسالة…"></textarea>
+      <button class="sendbtn" id="sendBtn" title="إرسال">➤</button>
+    </div>`;
+  $('#backBtn').onclick = () => { $('#main').classList.remove('chat-open'); history.replaceState(null, '', location.pathname); };
+  $('#sendBtn').onclick = send;
+  $('#input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  $('#input').addEventListener('input', e => {
+    e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
+  });
+  lastRender = '';
+  loadThreads();
+  loadThread(true).then(() => setTimeout(() => { const i = $('#input'); if (i) i.focus(); }, 60));
+  clearInterval(pollT);
+  pollT = setInterval(() => { if (document.visibilityState === 'visible' && cur) loadThread(); }, 2500);
+}
+
+async function loadThread(force) {
+  if (!cur) return;
+  try {
+    const rows = await rpc('chat_thread', { p_code: me.code, p_other: cur.code }) || [];
+    const key = rows.map(r => r.id).join(',');
+    if (!force && key === lastRender) return;
+    lastRender = key;
+    const box = $('#msgs');
+    if (!box) return;
+    let html = '', lastDay = '';
+    for (const m of rows) {
+      const d = dayStr(m.created_at);
+      if (d !== lastDay) { html += `<div class="daysep">${esc(d)}</div>`; lastDay = d; }
+      html += `<div class="msg ${m.sender === me.code ? 'me' : ''}">${esc(m.body)}<span class="t">${timeStr(m.created_at)}</span></div>`;
+    }
+    if (!rows.length) html = '<div class="empty">لسه مفيش رسايل. اكتب أول رسالة.</div>';
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    box.innerHTML = html;
+    if (atBottom || force) box.scrollTop = box.scrollHeight;
+  } catch (e) { /* silent */ }
+}
+
+async function send() {
+  const inp = $('#input');
+  const body = inp.value.trim();
+  if (!body || !cur) return;
+  const btn = $('#sendBtn'); btn.disabled = true;
+  try {
+    const res = await rpc('chat_send', { p_code: me.code, p_to: cur.code, p_body: body });
+    inp.value = ''; inp.style.height = 'auto';
+    await loadThread(true);
+    inp.focus();
+    if (res && res.id) notify(res.id);
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; }
+}
+
+function notify(id) {
+  fetch(SB + '/functions/v1/notify', { method: 'POST', headers: H, body: JSON.stringify({ message_id: id }) })
+    .then(r => r.text()).then(t => console.log('notify', t)).catch(() => {});
+}
+
+/* ---------- push ---------- */
+function b64ToU8(b) {
+  const s = (b + '').replace(/-/g, '+').replace(/_/g, '/');
+  const p = atob(s + '='.repeat((4 - s.length % 4) % 4));
+  const out = new Uint8Array(p.length);
+  for (let i = 0; i < p.length; i++) out[i] = p.charCodeAt(i);
+  return out;
+}
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  try { return await navigator.serviceWorker.register('sw.js', { scope: './' }); }
+  catch (e) { console.warn('sw', e); return null; }
+}
+async function enablePush() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    toast('المتصفح ده مش بيدعم الإشعارات'); return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { toast('الإشعارات مرفوضة من إعدادات المتصفح'); return; }
+  const reg = await registerSW();
+  await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID) });
+  }
+  const j = sub.toJSON();
+  await rpc('push_save', {
+    p_code: me.code, p_endpoint: j.endpoint,
+    p_p256dh: j.keys.p256dh, p_auth: j.keys.auth
+  });
+  localStorage.setItem('chat_push', '1');
+  $('#bellBtn').classList.add('on');
+  toast('الإشعارات اشتغلت ✓');
+}
+$('#bellBtn').onclick = () => {
+  enablePush().catch(e => { console.warn(e); toast('معرفتش أشغل الإشعارات'); });
+};
+
+/* open thread from notification tap */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', ev => {
+    if (ev.data && ev.data.type === 'open' && ev.data.to) openChat(norm(ev.data.to));
+  });
+}
+
+if (me && me.code) start();
+else $('#codeIn').focus();
+</script>
+</body>
+</html>
