@@ -30,6 +30,19 @@ GA_TAG = (
     "  gtag('config', '" + GA_ID + "');\n"
     '</script>'
 )
+ZOOM_GUARD = (
+    "<style>html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;"
+    "text-size-adjust:100%}</style>\n"
+    "<script>\n"
+    "  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {\n"
+    "    document.addEventListener(name, function (event) { event.preventDefault(); },"
+    " { passive: false });\n"
+    "  });\n"
+    "  document.addEventListener('touchmove', function (event) {\n"
+    "    if (event.touches && event.touches.length > 1) event.preventDefault();\n"
+    "  }, { passive: false });\n"
+    "</script>"
+)
 SNAPSHOT_START = "<!-- rates-snapshot:start"
 SNAPSHOT_END = "<!-- rates-snapshot:end -->"
 
@@ -329,7 +342,7 @@ def render_currency_page(snapshot, currency, css, script):
 <head>
 <meta charset="utf-8">
 {ga}
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#eef2f8">
 <title>{html.escape(title)} | محوّل العملات</title>
 <meta name="description" content="{html.escape(desc)}">
@@ -346,6 +359,7 @@ def render_currency_page(snapshot, currency, css, script):
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 {script}
+{ZOOM_GUARD}
 <link rel="stylesheet" href="/styles.css">
 <script type="application/ld+json">{ld}</script>
 </head>
