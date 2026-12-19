@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /index (2).html
+Disallow: /sw (2).js
+
+Sitemap: https://yfmahmoud.github.io/sitemap.xml
