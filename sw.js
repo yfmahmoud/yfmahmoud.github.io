@@ -2,7 +2,7 @@
 const SB = 'https://cukmdaftavjevqrxlxfy.supabase.co';
 const KEY = 'sb_publishable_6fzWf2wubtwwXyyef_9bYA_aXUgOeuu';
 const H = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
-const CACHE = 'chat-v16';
+const CACHE = 'chat-v17';
 const CORE = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

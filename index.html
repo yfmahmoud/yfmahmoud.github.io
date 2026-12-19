@@ -810,8 +810,9 @@ function openChat(code, name, photo, push) {
   $('#backBtn').onclick = () => closeChat(false);
   $('#sendBtn').onclick = send;
   // tapping send must not take focus away from the field, or the keyboard drops
-  ['mousedown', 'touchstart', 'pointerdown'].forEach(ev =>
-    $('#sendBtn').addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  // only the desktop mousedown is cancelled (so the field keeps focus);
+  // touchstart/pointerdown must NOT be cancelled or the tap never becomes a click
+  $('#sendBtn').addEventListener('mousedown', e => e.preventDefault());
   const draft = loadDraft(cur.code);
   if (draft) { $('#input').value = draft; $('#input').style.height = 'auto'; $('#input').style.height = Math.min($('#input').scrollHeight, 120) + 'px'; }
   const inpEl = $('#input');
@@ -826,7 +827,13 @@ function openChat(code, name, photo, push) {
   });
   $('#input').addEventListener('input', e => {
     const el = e.target;
-    requestAnimationFrame(() => { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; });
+    requestAnimationFrame(() => {
+      el.style.height = 'auto';
+      const h = Math.min(el.scrollHeight, 120);
+      if (Math.abs(el.clientHeight - h) > 1) el.style.height = h + 'px';
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && el.selectionStart === el.selectionEnd) sel.removeAllRanges();
+    });
     clearTimeout(draftT);
     draftT = setTimeout(() => saveDraft(el.value, cur && cur.code), 350);
   });
