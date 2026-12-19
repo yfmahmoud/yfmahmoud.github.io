@@ -196,7 +196,7 @@ button,a,.tab,.iconbtn,.codechip,.thread,.sendbtn,.backbtn,.themebtn{ outline:no
 button:focus-visible,a:focus-visible{ outline:2px solid rgba(18,140,126,.55); outline-offset:2px; }
 input,textarea,.msg{ -webkit-user-select:text; user-select:text; }
 .msg{ -webkit-touch-callout:default; }
-#offbar{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:90;background:#1e3a8a;color:#fff;
+#offbar{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 84px);left:50%;transform:translateX(-50%);z-index:90;background:#1e3a8a;color:#fff;
   font-size:12px;line-height:1.5;padding:6px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);
   max-width:92vw;text-align:center;pointer-events:none}
 .msg.pending{opacity:.72}
