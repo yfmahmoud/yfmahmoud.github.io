@@ -20,7 +20,7 @@ setTimeout(function(){ document.documentElement.className = document.documentEle
 window.addEventListener('error', function(){ document.documentElement.className = document.documentElement.className.replace(/\bbooting\b/, ''); });
 </script>
 <title>شات — محادثات بالكود</title>
-<meta name="build" content="2026-12-19T1208">
+<meta name="build" content="2026-12-19T1213">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -129,7 +129,9 @@ label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:#374151}
 .chathead .who b{display:block;font-size:15px}
 .chathead .who span{font-size:12px;color:var(--muted);letter-spacing:.5px}
 .backbtn{display:none;background:#eef2f4;border:0;border-radius:10px;padding:8px 10px;font-size:15px}
-.msgs{flex:1;overflow-y:auto;padding:16px 12px 8px;display:flex;flex-direction:column;gap:6px}
+.msgs{flex:1;overflow-y:auto;padding:16px 12px 8px;display:flex;flex-direction:column;gap:6px;
+  background-color:#efeae2;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22260%22%20height%3D%22260%22%20viewBox%3D%220%200%20260%20260%22%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.055%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M28%2034c-6%200-11%205-11%2011%200%209%2011%2015%2011%2015s11-6%2011-15c0-6-5-11-11-11z%22%2F%3E%0A%3Ccircle%20cx%3D%22120%22%20cy%3D%2246%22%20r%3D%2210%22%2F%3E%0A%3Cpath%20d%3D%22M120%2036v20M110%2046h20%22%2F%3E%0A%3Cpath%20d%3D%22M196%2030c6%200%2011%205%2011%2011s-5%2011-11%2011-11-5-11-11%205-11%2011-11z%22%2F%3E%0A%3Cpath%20d%3D%22M186%2030l20%2022%22%2F%3E%0A%3Cpath%20d%3D%22M42%2096c0-6%205-11%2011-11s11%205%2011%2011v12H42z%22%2F%3E%0A%3Cpath%20d%3D%22M48%20108v8M58%20108v8%22%2F%3E%0A%3Cpath%20d%3D%22M108%2092l6%2012%2013%202-9%209%202%2013-12-6-12%206%202-13-9-9%2013-2z%22%2F%3E%0A%3Cpath%20d%3D%22M186%2088c8%200%2014%206%2014%2014s-6%2014-14%2014-14-6-14-14%206-14%2014-14z%22%2F%3E%0A%3Cpath%20d%3D%22M180%20102h12M186%2096v12%22%2F%3E%0A%3Cpath%20d%3D%22M26%20158c8%200%2014%206%2014%2014s-6%2014-14%2014-14-6-14-14%206-14%2014-14z%22%2F%3E%0A%3Cpath%20d%3D%22M20%20172h12%22%2F%3E%0A%3Cpath%20d%3D%22M96%20150l4%2010%2011%201-8%208%202%2011-9-5-9%205%202-11-8-8%2011-1z%22%2F%3E%0A%3Cpath%20d%3D%22M176%20150c0%2012%2010%2022%2022%2022%22%2F%3E%0A%3Cpath%20d%3D%22M198%20150c0%2012-10%2022-22%2022%22%2F%3E%0A%3Cpath%20d%3D%22M40%20214c6-8%2014-8%2020%200s14%208%2020%200%22%2F%3E%0A%3Cpath%20d%3D%22M120%20208a10%2010%200%201%201%200%2020%2010%2010%200%200%201%200-20z%22%2F%3E%0A%3Cpath%20d%3D%22M214%20208v20M204%20218h20%22%2F%3E%0A%3Cpath%20d%3D%22M92%20246c4-6%2010-6%2014%200%22%2F%3E%0A%3Cpath%20d%3D%22M196%20244c0-4%204-8%208-8s8%204%208%208-8%2012-8%2012-8-8-8-12z%22%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:repeat;background-size:260px 260px;}
+html[data-theme="dark"] .msgs{background-color:#0b141a;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22260%22%20height%3D%22260%22%20viewBox%3D%220%200%20260%20260%22%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.045%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M28%2034c-6%200-11%205-11%2011%200%209%2011%2015%2011%2015s11-6%2011-15c0-6-5-11-11-11z%22%2F%3E%0A%3Ccircle%20cx%3D%22120%22%20cy%3D%2246%22%20r%3D%2210%22%2F%3E%0A%3Cpath%20d%3D%22M120%2036v20M110%2046h20%22%2F%3E%0A%3Cpath%20d%3D%22M196%2030c6%200%2011%205%2011%2011s-5%2011-11%2011-11-5-11-11%205-11%2011-11z%22%2F%3E%0A%3Cpath%20d%3D%22M186%2030l20%2022%22%2F%3E%0A%3Cpath%20d%3D%22M42%2096c0-6%205-11%2011-11s11%205%2011%2011v12H42z%22%2F%3E%0A%3Cpath%20d%3D%22M48%20108v8M58%20108v8%22%2F%3E%0A%3Cpath%20d%3D%22M108%2092l6%2012%2013%202-9%209%202%2013-12-6-12%206%202-13-9-9%2013-2z%22%2F%3E%0A%3Cpath%20d%3D%22M186%2088c8%200%2014%206%2014%2014s-6%2014-14%2014-14-6-14-14%206-14%2014-14z%22%2F%3E%0A%3Cpath%20d%3D%22M180%20102h12M186%2096v12%22%2F%3E%0A%3Cpath%20d%3D%22M26%20158c8%200%2014%206%2014%2014s-6%2014-14%2014-14-6-14-14%206-14%2014-14z%22%2F%3E%0A%3Cpath%20d%3D%22M20%20172h12%22%2F%3E%0A%3Cpath%20d%3D%22M96%20150l4%2010%2011%201-8%208%202%2011-9-5-9%205%202-11-8-8%2011-1z%22%2F%3E%0A%3Cpath%20d%3D%22M176%20150c0%2012%2010%2022%2022%2022%22%2F%3E%0A%3Cpath%20d%3D%22M198%20150c0%2012-10%2022-22%2022%22%2F%3E%0A%3Cpath%20d%3D%22M40%20214c6-8%2014-8%2020%200s14%208%2020%200%22%2F%3E%0A%3Cpath%20d%3D%22M120%20208a10%2010%200%201%201%200%2020%2010%2010%200%200%201%200-20z%22%2F%3E%0A%3Cpath%20d%3D%22M214%20208v20M204%20218h20%22%2F%3E%0A%3Cpath%20d%3D%22M92%20246c4-6%2010-6%2014%200%22%2F%3E%0A%3Cpath%20d%3D%22M196%20244c0-4%204-8%208-8s8%204%208%208-8%2012-8%2012-8-8-8-12z%22%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:repeat;background-size:260px 260px;}
 .msg{max-width:78%;padding:8px 11px 6px;border-radius:12px;background:var(--theirs);box-shadow:var(--shadow);
   font-size:15px;line-height:1.55;align-self:flex-start;word-wrap:break-word;white-space:pre-wrap;position:relative}
 .msg.me{background:var(--mine);align-self:flex-end}
@@ -211,7 +213,12 @@ input,textarea,.msg{ -webkit-user-select:text; user-select:text; }
 .sheet{position:fixed;inset:0;background:rgba(11,20,26,.45);display:grid;place-items:center;z-index:60;padding:20px}
 .sheetcard{background:var(--panel);border-radius:16px;padding:20px;width:100%;max-width:320px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .sheetname{font-weight:700;font-size:16px}
-.sheetcode{color:var(--muted);font-size:13px}
+.sheetrow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--soft);border:0;border-radius:12px;padding:13px 14px;margin:8px 0 0;font:inherit;font-size:14.5px;
+  font-weight:600;color:var(--text);cursor:pointer;text-align:start}
+.sheetrow:active{background:var(--line)}
+.sheetrow span:last-child{color:var(--muted);font-weight:600;font-size:13px}
+.sheetcode{cursor:pointer;-webkit-user-select:all;user-select:all;color:var(--muted);font-size:13px}
 .sheetcard .btn{width:100%}
 .ghostbtn{background:#eef2f4;color:#374151}
 .sendbtn.busy{opacity:.6}
@@ -265,8 +272,6 @@ input,textarea,.msg{ -webkit-user-select:text; user-select:text; }
   <div class="topbar">
     <span class="brand">شات</span>
     <button class="myav" id="myAv" title="صورتك"><span id="myAvTxt"></span></button>
-    <button class="codechip" id="myCode" title="انسخ كودك"><span id="myCodeText"></span><span>⧉</span></button>
-    <button class="iconbtn" id="bellBtn" title="الإشعارات">🔔</button>
     <button class="iconbtn" id="outBtn" title="خروج">⎋</button>
   </div>
   <div class="main" id="main">
@@ -291,6 +296,8 @@ input,textarea,.msg{ -webkit-user-select:text; user-select:text; }
     <div class="avatar big" id="sheetAv"></div>
     <div class="sheetname" id="sheetName"></div>
     <div class="sheetcode" id="sheetCode"></div>
+    <button class="sheetrow" id="sheetTheme"><span>الوضع الليلي</span><span id="sheetThemeState">مقفول</span></button>
+    <button class="sheetrow" id="sheetBell"><span>الإشعارات</span><span id="sheetBellState">مقفولة</span></button>
     <button class="btn" id="changePhoto">تغيير الصورة</button>
     <button class="btn ghostbtn" id="sheetClose">قفل</button>
     <input type="file" id="photoIn2" accept="image/*" class="hidden">
@@ -573,11 +580,21 @@ function applyTheme(t) {
 }
 let theme = localStorage.getItem('chat_theme') || (mq.matches ? 'dark' : 'light');
 applyTheme(theme);
-document.getElementById('themeBtn').onclick = () => {
+function toggleTheme() {
   theme = theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem('chat_theme', theme);
   applyTheme(theme);
-};
+  syncSheet();
+}
+document.getElementById('themeBtn').onclick = toggleTheme;
+const sheetThemeBtn = document.getElementById('sheetTheme');
+if (sheetThemeBtn) sheetThemeBtn.onclick = toggleTheme;
+function syncSheet() {
+  const t = document.getElementById('sheetThemeState');
+  if (t) t.textContent = theme === 'dark' ? 'مفتوح' : 'مقفول';
+  const b = document.getElementById('sheetBellState');
+  if (b) b.textContent = (localStorage.getItem('chat_push') === '1') ? 'مفتوحة' : 'مقفولة';
+}
 mq.addEventListener('change', e => {
   if (!localStorage.getItem('chat_theme')) { theme = e.matches ? 'dark' : 'light'; applyTheme(theme); }
 });
@@ -690,7 +707,7 @@ function start() {
   dropSplash();
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
-  $('#myCodeText').textContent = me.code;
+  const ct = $('#myCodeText'); if (ct) ct.textContent = me.code;
   setMyAv();
   $('#nameIn').value = me.name || '';
   loadThreads();
@@ -772,6 +789,7 @@ function openSheet() {
   $('#sheetAv').innerHTML = me.photo ? `<img src="${esc(me.photo)}" alt="">` : esc(((me.name || me.code) || '').slice(0, 2));
   $('#sheetName').textContent = me.name || me.code;
   $('#sheetCode').textContent = me.code;
+  syncSheet();
   $('#sheet').classList.remove('hidden');
 }
 $('#myAv').onclick = openSheet;
@@ -800,7 +818,8 @@ $('#photoIn2').onchange = async () => {
 $('#outBtn').onclick = () => {
   localStorage.removeItem('chat_me'); localStorage.removeItem('chat_last'); location.href = location.pathname;
 };
-$('#myCode').onclick = async () => {
+const sheetCodeEl = $('#sheetCode');
+if (sheetCodeEl) sheetCodeEl.onclick = async () => {
   try { await navigator.clipboard.writeText(me.code); toast('اتنسخ الكود: ' + me.code); }
   catch (e) { toast('كودك: ' + me.code); }
 };
@@ -1093,12 +1112,14 @@ async function enablePush() {
     p_p256dh: j.keys.p256dh, p_auth: j.keys.auth
   });
   localStorage.setItem('chat_push', '1');
-  $('#bellBtn').classList.add('on');
+  const bellEl = $('#bellBtn'); if (bellEl) bellEl.classList.add('on');
   toast('الإشعارات اشتغلت ✓');
 }
-$('#bellBtn').onclick = () => {
-  enablePush().catch(e => { console.warn(e); toast('معرفتش أشغل الإشعارات'); });
-};
+function turnOnPush() { enablePush().then(syncSheet).catch(e => { console.warn(e); toast('معرفتش أشغل الإشعارات'); }); }
+const bellBtnEl = $('#bellBtn');
+if (bellBtnEl) bellBtnEl.onclick = turnOnPush;
+const sheetBellBtn = document.getElementById('sheetBell');
+if (sheetBellBtn) sheetBellBtn.onclick = turnOnPush;
 
 /* ---------- no zoom ---------- */
 ['gesturestart','gesturechange','gestureend'].forEach(t =>
