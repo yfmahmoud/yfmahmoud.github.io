@@ -220,6 +220,10 @@ input,textarea,.msg{ -webkit-user-select:text; user-select:text; }
 .sheetrow:active{background:var(--line)}
 .sheetrow span:last-child{color:var(--muted);font-weight:600;font-size:13px}
 .sheetcode{cursor:pointer;-webkit-user-select:all;user-select:all;color:var(--muted);font-size:13px}
+.sheetrow.static{cursor:pointer}
+.sheetrow span.sheetval{color:var(--text);font-weight:700;font-size:13.5px;direction:ltr;unicode-bidi:plaintext;text-align:left;-webkit-user-select:all;user-select:all;max-width:62%;overflow-wrap:anywhere}
+.sheetrow span.sheetval.muted{color:var(--muted);font-weight:600;font-size:12px;direction:rtl;text-align:right}
+.sheethint{font-size:11.5px;line-height:1.6;color:var(--muted);margin-top:-4px}
 .sheetcard .btn{width:100%}
 .ghostbtn{background:#eef2f4;color:#374151}
 .sendbtn.busy{opacity:.6}
@@ -295,7 +299,9 @@ input,textarea,.msg{ -webkit-user-select:text; user-select:text; }
   <div class="sheetcard">
     <div class="avatar big" id="sheetAv"></div>
     <div class="sheetname" id="sheetName"></div>
-    <div class="sheetcode" id="sheetCode"></div>
+    <button class="sheetrow static" id="sheetCodeRow"><span>الكود</span><span class="sheetval" id="sheetCode"></span></button>
+    <button class="sheetrow static" id="sheetPwRow"><span>الباسورد</span><span class="sheetval" id="sheetPw"></span></button>
+    <div class="sheethint" id="sheetPwHint" hidden>الباسورد مش محفوظ على الجهاز ده. اعمل دخول من هنا مرة واحدة، وبعدها هيتحفظ ويعرض هنا.</div>
     <button class="sheetrow" id="sheetTheme"><span>الوضع الليلي</span><span id="sheetThemeState">مقفول</span></button>
     <button class="sheetrow" id="sheetBell"><span>الإشعارات</span><span id="sheetBellState">مقفولة</span></button>
     <button class="btn" id="changePhoto">تغيير الصورة</button>
@@ -790,6 +796,13 @@ function openSheet() {
   $('#sheetAv').innerHTML = me.photo ? `<img src="${esc(me.photo)}" alt="">` : esc(((me.name || me.code) || '').slice(0, 2));
   $('#sheetName').textContent = me.name || me.code;
   $('#sheetCode').textContent = me.code;
+  /* the password lives only on this device: it is the one he logged in with here */
+  const pwEl = $('#sheetPw'), pwHint = $('#sheetPwHint');
+  if (me.pw) {
+    pwEl.textContent = me.pw; pwEl.classList.remove('muted'); pwHint.hidden = true;
+  } else {
+    pwEl.textContent = 'مش محفوظ'; pwEl.classList.add('muted'); pwHint.hidden = false;
+  }
   syncSheet();
   $('#sheet').classList.remove('hidden');
 }
@@ -823,6 +836,12 @@ const sheetCodeEl = $('#sheetCode');
 if (sheetCodeEl) sheetCodeEl.onclick = async () => {
   try { await navigator.clipboard.writeText(me.code); toast('اتنسخ الكود: ' + me.code); }
   catch (e) { toast('كودك: ' + me.code); }
+};
+const sheetPwEl = $('#sheetPw');
+if (sheetPwEl) sheetPwEl.onclick = async () => {
+  if (!me.pw) { toast('الباسورد مش محفوظ على الجهاز ده'); return; }
+  try { await navigator.clipboard.writeText(me.pw); toast('اتنسخ الباسورد'); }
+  catch (e) { toast('الباسورد: ' + me.pw); }
 };
 
 function renderThreads(rows) {
