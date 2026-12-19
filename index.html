@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 /* first paint is the brand colour + name, never a white flash */
-html{background:#128c7e}
-body{margin:0;background:#128c7e}
+html{background:#1d4ed8}
+body{margin:0;background:#1d4ed8}
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  background:linear-gradient(160deg,#0f7a6d 0%,#128c7e 45%,#1fa892 100%);color:#fff;
+  background:linear-gradient(160deg,#1e40af 0%,#1d4ed8 45%,#3b82f6 100%);color:#fff;
   font:700 26px/1 "Segoe UI",Tahoma,system-ui,sans-serif;transition:opacity .18s linear}
 #splash.gone{opacity:0;pointer-events:none}
 #splash .dot{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
@@ -20,9 +20,9 @@ setTimeout(function(){ document.documentElement.className = document.documentEle
 window.addEventListener('error', function(){ document.documentElement.className = document.documentElement.className.replace(/\bbooting\b/, ''); });
 </script>
 <title>شات — محادثات بالكود</title>
-<meta name="build" content="2026-12-19T0147">
+<meta name="build" content="2026-12-19T1135">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#128c7e">
+<meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +30,7 @@ window.addEventListener('error', function(){ document.documentElement.className 
 <style>
 :root{
   --bg:#f0f2f5; --panel:#ffffff; --line:#e3e7eb; --text:#111b21; --muted:#667781;
-  --brand:#128c7e; --brand-2:#0f7a6d; --mine:#d9fdd3; --theirs:#ffffff;
+  --brand:#1d4ed8; --brand-2:#1e40af; --mine:#dbeafe; --theirs:#ffffff;
   --shadow:0 1px 2px rgba(11,20,26,.08);
 }
 *{box-sizing:border-box}
@@ -61,7 +61,7 @@ html.booting #login{animation:showLate 1ms linear 3s forwards}
 /* ===== login ===== */
 #login{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:24px;
   overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
-  background:linear-gradient(160deg,#0f7a6d 0%,#128c7e 45%,#1fa892 100%)}
+  background:linear-gradient(160deg,#1e40af 0%,#1d4ed8 45%,#3b82f6 100%)}
 /* keyboard open: no jump, and the fields stay reachable above the keyboard */
 html.kb #login{align-items:flex-start; padding-top:12px}
 .card{background:var(--panel);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.18);
@@ -88,7 +88,7 @@ label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:#374151}
 .warn .warnbtns .btn{padding:10px;font-size:14px}
 .tabs{display:flex;gap:6px;background:#eef2f4;border-radius:12px;padding:4px;margin-bottom:16px}
 .tab{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-size:14px;font-weight:700;color:#4b5563}
-.tab.on{background:#fff;color:#0f7a6d;box-shadow:0 1px 2px rgba(11,20,26,.1)}
+.tab.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 2px rgba(11,20,26,.1)}
 
 /* ===== app ===== */
 #app{height:100%;display:flex;flex-direction:column}
@@ -153,7 +153,7 @@ label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:#374151}
 
 /* ===== dark theme ===== */
 html[data-theme="dark"]{ --bg:#0b141a; --panel:#111c22; --line:#22323a; --text:#e6edf3; --muted:#8fa6b0;
-  --brand:#1fa892; --brand-2:#178b79; --mine:#145c4f; --theirs:#1b2a31; --shadow:0 1px 2px rgba(0,0,0,.4); }
+  --brand:#60a5fa; --brand-2:#3b82f6; --mine:#1e3a8a; --theirs:#1b2a31; --shadow:0 1px 2px rgba(0,0,0,.4); }
 html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
 html[data-theme="dark"] #login{background:linear-gradient(160deg,#06231f 0%,#0b3b34 50%,#0f5a4e 100%)}
 html[data-theme="dark"] .card{background:#111c22;box-shadow:0 20px 50px rgba(0,0,0,.5)}
@@ -164,16 +164,16 @@ html[data-theme="dark"] .field input,html[data-theme="dark"] .newchat input,html
 html[data-theme="dark"] .field input::placeholder,html[data-theme="dark"] .composer textarea::placeholder{color:#6b8189}
 html[data-theme="dark"] .tabs{background:#0d181e}
 html[data-theme="dark"] .tab{color:#9fb3bb}
-html[data-theme="dark"] .tab.on{background:#1b2a31;color:#5ee0c8;box-shadow:none}
+html[data-theme="dark"] .tab.on{background:#1b2a31;color:#93c5fd;box-shadow:none}
 html[data-theme="dark"] .err{background:#3b1414;color:#ffb4b4}
 html[data-theme="dark"] .btn.ghost{background:#1b2a31;color:#e6edf3}
-html[data-theme="dark"] .topbar{background:#0f7a6d}
+html[data-theme="dark"] .topbar{background:#1e40af}
 html[data-theme="dark"] .sidebar{background:var(--panel);border-color:var(--line)}
 html[data-theme="dark"] .sidebar .head{border-color:var(--line)}
 html[data-theme="dark"] .thread{border-color:#16252c}
 html[data-theme="dark"] .thread:hover{background:#15232a}
 html[data-theme="dark"] .thread.active{background:#152f2b}
-html[data-theme="dark"] .avatar{background:#1d3a38;color:#5ee0c8}
+html[data-theme="dark"] .avatar{background:#1b2a45;color:#93c5fd}
 html[data-theme="dark"] .chatpane{background:#0b141a}
 html[data-theme="dark"] .chatpane.empty-state{background:#0b141a}
 html[data-theme="dark"] .chathead{background:var(--panel);border-color:var(--line)}
@@ -196,13 +196,18 @@ button,a,.tab,.iconbtn,.codechip,.thread,.sendbtn,.backbtn,.themebtn{ outline:no
 button:focus-visible,a:focus-visible{ outline:2px solid rgba(18,140,126,.55); outline-offset:2px; }
 input,textarea,.msg{ -webkit-user-select:text; user-select:text; }
 .msg{ -webkit-touch-callout:default; }
+#offbar{position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:90;background:#1e3a8a;color:#fff;
+  font-size:12px;line-height:1.5;padding:6px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);
+  max-width:92vw;text-align:center;pointer-events:none}
+.msg.pending{opacity:.72}
+.msg.pending .t{color:#1d4ed8}
 /* avatars */
 .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .avatar.big{width:88px;height:88px;font-size:26px}
 .myav{width:34px;height:34px;border-radius:50%;border:0;padding:0;overflow:hidden;background:rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
 .myav img{width:100%;height:100%;object-fit:cover;display:block}
 .photorow{display:flex;align-items:center;gap:12px}
-.pickbtn{background:#eef2f4;border:0;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#0f7a6d}
+.pickbtn{background:#eef2f4;border:0;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#1d4ed8}
 .sheet{position:fixed;inset:0;background:rgba(11,20,26,.45);display:grid;place-items:center;z-index:60;padding:20px}
 .sheetcard{background:var(--panel);border-radius:16px;padding:20px;width:100%;max-width:320px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .sheetname{font-weight:700;font-size:16px}
@@ -368,7 +373,14 @@ async function codeExists(code) {
 }
 
 async function rpc(fn, args) {
-  const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H, body: JSON.stringify(args || {}) });
+  let r;
+  try {
+    r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H, body: JSON.stringify(args || {}) });
+  } catch (err) {
+    const e = new Error('مفيش نت، جرب تاني لما الاتصال يرجع.');
+    e.network = true; e.raw = String((err && err.message) || err);
+    throw e;
+  }
   const t = await r.text();
   if (!r.ok) {
     const e = new Error(friendly(t));
@@ -404,6 +416,54 @@ function dayStr(iso) {
 
 /* ---------- drafts: an update must never wipe what he is typing ---------- */
 let draftT = null;
+/* ---------- offline: cached conversations, messages and an outgoing queue ---------- */
+function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function loadJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function tKey() { return 'chat_t_' + ((me && me.code) || ''); }
+function mKey(other) { return 'chat_m_' + ((me && me.code) || '') + '_' + other; }
+function qKey() { return 'chat_q_' + ((me && me.code) || ''); }
+function queue() { return loadJSON(qKey(), []) || []; }
+function setQueue(q) { saveJSON(qKey(), q); }
+function queueFor(code) { return queue().filter(x => x.to === code); }
+function isOffline() { return navigator.onLine === false; }
+function isNetErr(e) { return !!(e && (e.network || /failed to fetch|networkerror|load failed|fetch/i.test((e.raw || '') + ' ' + (e.message || '')))); }
+function enqueue(to, body) { const q = queue(); q.push({ to: to, body: body, at: new Date().toISOString() }); setQueue(q); }
+window.addEventListener('online', () => { offlineBar(false); flushQueue(); loadThreads(); if (cur) loadThread(true); });
+window.addEventListener('offline', () => { offlineBar(true); });
+function offlineBar(on) {
+  let b = document.getElementById('offbar');
+  if (on) {
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'offbar';
+      b.textContent = 'مفيش نت — بتشوف آخر الرسايل، وأي رسالة تكتبها هتتبعت لما النت يرجع';
+      document.body.appendChild(b);
+    }
+  } else if (b) { b.remove(); }
+}
+async function flushQueue() {
+  if (isOffline()) return;
+  const q = queue();
+  if (!q.length) return;
+  const left = [];
+  let sentAny = false, stop = false;
+  for (let i = 0; i < q.length; i++) {
+    const it = q[i];
+    if (stop) { left.push(it); continue; }
+    try {
+      const res = await rpc('chat_send', { p_code: me.code, p_password: me.pw, p_to: it.to, p_body: it.body });
+      sentAny = true;
+      if (res && res.id) notify(res.id);
+    } catch (e) {
+      if (isNetErr(e)) { stop = true; left.push(it); }
+      /* refused by the server: drop it so it cannot loop forever */
+    }
+  }
+  setQueue(left);
+  if (sentAny) { await loadThreads(); if (cur) await loadThread(true); }
+  if (!left.length && sentAny) toast('اتبعتت الرسايل اللي كانت مستنية');
+}
+
 function draftKey(code) { return 'chat_draft_' + code; }
 function saveDraft(text, code) {
   const c = code || (cur && cur.code);
@@ -509,7 +569,7 @@ function applyTheme(t) {
   const b = document.getElementById('themeBtn');
   if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
   const m = document.querySelector('meta[name=theme-color]');
-  if (m) m.setAttribute('content', t === 'dark' ? '#0b141a' : '#128c7e');
+  if (m) m.setAttribute('content', t === 'dark' ? '#0b141a' : '#1d4ed8');
 }
 let theme = localStorage.getItem('chat_theme') || (mq.matches ? 'dark' : 'light');
 applyTheme(theme);
@@ -589,6 +649,15 @@ async function restoreLast() {
     if (prof) { seedHistory(last, prof.name, prof.photo); openChat(last, prof.name, prof.photo, false); }
     else { try { localStorage.removeItem('chat_last'); } catch (e) {} }
   } catch (e) {
+    /* offline: reopen the same conversation from what we remember */
+    if (isNetErr(e)) {
+      const info = loadJSON('chat_last_info_' + (me && me.code), null);
+      if (info && info.code === last) {
+        seedHistory(last, info.name || last, info.photo || '');
+        openChat(last, info.name || last, info.photo || '', false);
+        return;
+      }
+    }
     try { localStorage.removeItem('chat_last'); } catch (e2) {}
   }
 }
@@ -625,6 +694,8 @@ function start() {
   setMyAv();
   $('#nameIn').value = me.name || '';
   loadThreads();
+  offlineBar(isOffline());
+  flushQueue();
   clearInterval(pollL);
   pollL = setInterval(() => { if (document.visibilityState === 'visible') loadThreads(); }, 4000);
   registerSW();
@@ -724,15 +795,14 @@ $('#myCode').onclick = async () => {
   catch (e) { toast('كودك: ' + me.code); }
 };
 
-async function loadThreads() {
-  try {
-    const rows = await rpc('chat_threads', { p_code: me.code, p_password: me.pw });
-    const box = $('#threads');
-    if (!rows || !rows.length) {
-      box.innerHTML = '<div class="empty">لسه مفيش محادثات.<br>اكتب كود صاحبك فوق وابدأ.</div>';
-      return;
-    }
-    box.innerHTML = rows.map(r => `
+function renderThreads(rows) {
+  const box = $('#threads');
+  if (!box) return;
+  if (!rows || !rows.length) {
+    box.innerHTML = '<div class="empty">لسه مفيش محادثات.<br>اكتب كود صاحبك فوق وابدأ.</div>';
+    return;
+  }
+  box.innerHTML = rows.map(r => `
       <div class="thread ${cur && cur.code === r.other_code ? 'active' : ''}" data-code="${esc(r.other_code)}" data-name="${esc(r.other_name)}" data-photo="${esc(r.other_photo || '')}">
         ${avatarHTML(r.other_name || r.other_code, r.other_photo)}
         <div class="meta">
@@ -748,7 +818,18 @@ async function loadThreads() {
     box.querySelectorAll('.delbtn').forEach(b => {
       b.onclick = ev => { ev.stopPropagation(); askRemove(b.dataset.code, b.dataset.name); };
     });
-  } catch (e) { /* silent */ }
+}
+
+async function loadThreads() {
+  try {
+    const rows = await rpc('chat_threads', { p_code: me.code, p_password: me.pw });
+    saveJSON(tKey(), rows || []);
+    renderThreads(rows);
+  } catch (e) {
+    /* offline: show the conversations we saved last time instead of an empty screen */
+    const cached = loadJSON(tKey(), null);
+    if (cached) renderThreads(cached);
+  }
 }
 
 $('#newBtn').onclick = openNew;
@@ -797,6 +878,7 @@ function openChat(code, name, photo, push) {
   // opening someone again brings the conversation back into the list
   rpc('chat_unhide', { p_code: me.code, p_password: me.pw, p_other: code }).then(() => loadThreads()).catch(() => {});
   try { localStorage.setItem('chat_last', cur.code); } catch (e) {}
+  saveJSON('chat_last_info_' + (me && me.code), { code: cur.code, name: cur.name, photo: cur.photo });
   if (push !== false) {
     try { history.pushState({ to: cur.code, name: cur.name, photo: cur.photo }, '', chatUrl(cur.code)); } catch (e) {}
   }
@@ -851,6 +933,18 @@ function openChat(code, name, photo, push) {
 function msgHTML(m) {
   return `<div class="msg ${m.sender === me.code ? 'me' : ''}">${esc(m.body)}<span class="t">${timeStr(m.created_at)}</span></div>`;
 }
+function renderPending() {
+  const box = $('#msgs');
+  if (!box || !cur) return;
+  box.querySelectorAll('.msg.pending').forEach(n => n.remove());
+  const q = queueFor(cur.code);
+  if (!q.length) return;
+  let html = '';
+  for (const it of q) {
+    html += `<div class="msg me pending">${esc(it.body)}<span class="t">${timeStr(it.at)} · في الانتظار</span></div>`;
+  }
+  box.insertAdjacentHTML('beforeend', html);
+}
 function scrollBottom(smooth) {
   const b = $('#msgs');
   if (!b) return;
@@ -860,11 +954,21 @@ function scrollBottom(smooth) {
 let renderedIds = [];
 async function loadThread(force) {
   if (!cur) return;
+  let rows, fromCache = false;
   try {
-    const rows = await rpc('chat_thread', { p_code: me.code, p_password: me.pw, p_other: cur.code }) || [];
+    rows = await rpc('chat_thread', { p_code: me.code, p_password: me.pw, p_other: cur.code }) || [];
+    saveJSON(mKey(cur.code), rows);
+  } catch (e) {
+    if (!isNetErr(e)) return;
+    /* offline: the messages he already saw stay on screen */
+    rows = loadJSON(mKey(cur.code), []) || [];
+    fromCache = true;
+    if (!rows.length) { renderPending(); return; }
+  }
+  {
     const ids = rows.map(r => r.id);
     const key = ids.join(',');
-    if (!force && key === lastRender) return;
+    if (!force && key === lastRender) { renderPending(); return; }
     const box = $('#msgs');
     if (!box) return;
     // only new messages appended: no full re-render, no layout thrash on every poll
@@ -899,7 +1003,9 @@ async function loadThread(force) {
     }
     renderedIds = ids;
     if (nearBottom || force) scrollBottom();
-  } catch (e) { /* silent */ }
+  }
+  renderPending();
+  if (fromCache) scrollBottom();
 }
 
 async function send() {
@@ -917,8 +1023,16 @@ async function send() {
     await loadThread(true);
     if (res && res.id) notify(res.id);
   } catch (e) {
-    inp.value = body;              // give his words back
-    toast(e.message);
+    if (isNetErr(e)) {
+      /* offline: keep his words, show them, and send them when the connection is back */
+      enqueue(cur.code, body);
+      renderPending();
+      scrollBottom();
+      toast('مفيش نت — هتتبعت لما النت يرجع');
+    } else {
+      inp.value = body;              // give his words back
+      toast(e.message);
+    }
   } finally {
     btn.classList.remove('busy');
     try { inp.focus({ preventScroll: true }); } catch (e) {}
