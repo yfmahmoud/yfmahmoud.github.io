@@ -20,7 +20,7 @@ setTimeout(function(){ document.documentElement.className = document.documentEle
 window.addEventListener('error', function(){ document.documentElement.className = document.documentElement.className.replace(/\bbooting\b/, ''); });
 </script>
 <title>شات — محادثات بالكود</title>
-<meta name="build" content="2026-12-19T1135">
+<meta name="build" content="2026-12-19T1148">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -706,7 +706,9 @@ function start() {
       seedHistory(t, pr ? pr.name : t, pr ? pr.photo : '');
       openChat(t, pr ? pr.name : t, pr ? pr.photo : '', false);
     }).catch(() => { seedHistory(t, t, ''); openChat(t, t, '', false); });
-  } else restoreLast();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+  /* a fresh open always lands on the people list: the last conversation is not reopened */
   rpc('chat_profile', { p_code: me.code, p_password: me.pw, p_other: me.code }).then(p => {
     if (p && (p.photo || '') !== (me.photo || '')) {
       me.photo = p.photo || '';
@@ -847,7 +849,7 @@ async function openNew() {
   } catch (e) { toast(e.message); }
 }
 
-function chatUrl(code) { return location.pathname + '?to=' + encodeURIComponent(code); }
+function chatUrl(code) { return location.pathname; }
 
 /* put a "list" entry behind the current one so the phone's back button
    closes the conversation instead of leaving the site */
@@ -867,6 +869,13 @@ function closeChat(fromHistory) {
   if (!fromHistory) { try { history.back(); } catch (e) {} }
 }
 
+window.addEventListener('pageshow', ev => {
+  if (ev.persisted && cur) {
+    closeChat(true);
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    loadThreads();
+  }
+});
 window.addEventListener('popstate', ev => {
   const st = ev.state || {};
   if (st.to) openChat(st.to, st.name, st.photo, false);
