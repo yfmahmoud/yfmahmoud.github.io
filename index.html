@@ -20,7 +20,7 @@ setTimeout(function(){ document.documentElement.className = document.documentEle
 window.addEventListener('error', function(){ document.documentElement.className = document.documentElement.className.replace(/\bbooting\b/, ''); });
 </script>
 <title>شات — محادثات بالكود</title>
-<meta name="build" content="2026-12-19T1148">
+<meta name="build" content="2026-12-19T1208">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -695,10 +695,16 @@ function start() {
   $('#nameIn').value = me.name || '';
   loadThreads();
   offlineBar(isOffline());
+  /* offline: one small notice, then everything comes from the cache */
+  if (isOffline()) toast('جارٍ تحميل الرسائل المخزنة');
   flushQueue();
   clearInterval(pollL);
   pollL = setInterval(() => { if (document.visibilityState === 'visible') loadThreads(); }, 4000);
   registerSW();
+  /* a reload in the same session keeps the conversation open; a fresh launch
+     (new session, no sessionStorage) always lands on the people list */
+  let reloaded = false;
+  try { reloaded = sessionStorage.getItem('chat_session') === '1'; sessionStorage.setItem('chat_session', '1'); } catch (e) {}
   const to = norm(new URLSearchParams(location.search).get('to') || '');
   if (to) {
     const t = norm(to);
@@ -707,8 +713,10 @@ function start() {
       openChat(t, pr ? pr.name : t, pr ? pr.photo : '', false);
     }).catch(() => { seedHistory(t, t, ''); openChat(t, t, '', false); });
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  } else if (reloaded) {
+    restoreLast();
   }
-  /* a fresh open always lands on the people list: the last conversation is not reopened */
+  /* a fresh launch lands on the people list: the last conversation is not reopened */
   rpc('chat_profile', { p_code: me.code, p_password: me.pw, p_other: me.code }).then(p => {
     if (p && (p.photo || '') !== (me.photo || '')) {
       me.photo = p.photo || '';
