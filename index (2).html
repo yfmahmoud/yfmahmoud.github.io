@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+/* first paint is the brand colour + name, never a white flash */
+html{background:#1d4ed8}
+body{margin:0;background:#1d4ed8}
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:linear-gradient(160deg,#1e40af 0%,#1d4ed8 45%,#3b82f6 100%);color:#fff;
+  font:700 26px/1 "Segoe UI",Tahoma,system-ui,sans-serif;transition:opacity .18s linear}
+#splash.gone{opacity:0;pointer-events:none}
+#splash .dot{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<script>
+/* never leave a white screen: if anything goes wrong, show the page anyway */
+setTimeout(function(){ document.documentElement.className = document.documentElement.className.replace(/\bbooting\b/, ''); }, 2500);
+window.addEventListener('error', function(){ document.documentElement.className = document.documentElement.className.replace(/\bbooting\b/, ''); });
+</script>
+<title>شات — محادثات بالكود</title>
+<meta name="build" content="2026-12-19T1135">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="شات">
+<style>
+:root{
+  --bg:#f0f2f5; --panel:#ffffff; --line:#e3e7eb; --text:#111b21; --muted:#667781;
+  --brand:#1d4ed8; --brand-2:#1e40af; --mine:#dbeafe; --theirs:#ffffff;
+  --shadow:0 1px 2px rgba(11,20,26,.08);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+/* no zoom of any kind: pinch, double tap or gesture */
+html{ -webkit-text-size-adjust:100%; -moz-text-size-adjust:100%; -ms-text-size-adjust:100%; text-size-adjust:100%; touch-action:pan-x pan-y }
+body{ touch-action:pan-x pan-y }
+/* the app is pinned to the visible area, so the phone keyboard never pushes the page around */
+html{ height:100%; overflow:visible; overscroll-behavior-y:auto }
+body{ position:fixed; top:0; left:0; right:0; height:var(--app-h, 100%); min-height:320px; overflow:visible; overscroll-behavior-y:auto }
+#app{ height:100% }
+.chathead{ position:relative; z-index:3; flex:0 0 auto }
+.msgs{ overscroll-behavior-y:auto; -webkit-overflow-scrolling:touch; contain:content; transform:translateZ(0) }
+.composer{ position:relative; z-index:4; flex:0 0 auto }
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+.hidden{display:none !important}
+/* nothing paints until we know if the user is signed in (no login-screen flash) */
+html.booting #login,html.booting #app,html.booting .themebtn{visibility:hidden}
+@keyframes showLate{from{visibility:hidden}to{visibility:visible}}
+html.booting #login{animation:showLate 1ms linear 3s forwards}
+
+/* ===== login ===== */
+#login{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:24px;
+  overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  background:linear-gradient(160deg,#1e40af 0%,#1d4ed8 45%,#3b82f6 100%)}
+/* keyboard open: no jump, and the fields stay reachable above the keyboard */
+html.kb #login{align-items:flex-start; padding-top:12px}
+.card{background:var(--panel);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.18);
+  width:100%;max-width:420px;padding:28px 22px}
+.logo{width:72px;height:72px;border-radius:20px;display:block;margin:0 auto 14px}
+.card h1{font-size:24px;margin:0 0 6px;text-align:center}
+.card p.sub{color:var(--muted);font-size:14px;line-height:1.7;text-align:center;margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:#374151}
+.field{margin-bottom:16px}
+.field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+  font-size:16px;background:#fbfcfd;outline:none;transition:.15s}
+.field input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(18,140,126,.12)}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;
+  font-size:16px;font-weight:700;transition:.15s}
+.btn:hover{background:var(--brand-2)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:#eef2f4;color:var(--text)}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:14px}
+.err{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.err:empty{display:none}
+.warn{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.7;color:#7c2d12}
+.warn b{display:block;font-size:14.5px;margin-bottom:4px;color:#9a3412}
+.warn .warnbtns{display:flex;gap:8px;margin-top:10px}
+.warn .warnbtns .btn{padding:10px;font-size:14px}
+.tabs{display:flex;gap:6px;background:#eef2f4;border-radius:12px;padding:4px;margin-bottom:16px}
+.tab{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-size:14px;font-weight:700;color:#4b5563}
+.tab.on{background:#fff;color:#1d4ed8;box-shadow:0 1px 2px rgba(11,20,26,.1)}
+
+/* ===== app ===== */
+#app{height:100%;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--brand);
+  color:#fff;padding-top:calc(10px + env(safe-area-inset-top))}
+.topbar .brand{font-weight:700;font-size:17px}
+.codechip{margin-inline-start:auto;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);
+  border:0;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;letter-spacing:.5px}
+.iconbtn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;width:36px;height:36px;
+  display:grid;place-items:center;font-size:16px}
+.iconbtn.on{background:#fff;color:var(--brand)}
+
+.main{flex:1;display:flex;min-height:0}
+.sidebar{width:320px;background:var(--panel);border-inline-end:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0}
+.sidebar .head{padding:14px;border-bottom:1px solid var(--line)}
+.sidebar .head h2{margin:0 0 10px;font-size:15px}
+.newchat{display:flex;gap:8px}
+.newchat input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fbfcfd;outline:none}
+.newchat input:focus{border-color:var(--brand)}
+.newchat button{padding:10px 14px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;font-size:13px}
+.threads{flex:1;overflow:auto}
+.thread{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #f2f4f6;align-items:center;cursor:pointer}
+.thread:hover{background:#f7f9fa}
+.thread.active{background:#eef7f5}
+.avatar{width:44px;height:44px;border-radius:50%;background:#d7ece8;color:var(--brand-2);
+  display:grid;place-items:center;font-weight:700;font-size:16px;flex:0 0 auto}
+.thread .meta{min-width:0;flex:1}
+.thread .name{font-weight:700;font-size:14.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread .last{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread .time{font-size:11.5px;color:var(--muted);align-self:flex-start;padding-top:3px}
+.empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8}
+
+.chatpane{flex:1;display:flex;flex-direction:column;min-width:0;background:#efeae2;position:relative}
+.chatpane.empty-state{align-items:center;justify-content:center;background:#f0f2f5}
+.chathead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.chathead .who{flex:1;min-width:0}
+.chathead .who b{display:block;font-size:15px}
+.chathead .who span{font-size:12px;color:var(--muted);letter-spacing:.5px}
+.backbtn{display:none;background:#eef2f4;border:0;border-radius:10px;padding:8px 10px;font-size:15px}
+.msgs{flex:1;overflow-y:auto;padding:16px 12px 8px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:78%;padding:8px 11px 6px;border-radius:12px;background:var(--theirs);box-shadow:var(--shadow);
+  font-size:15px;line-height:1.55;align-self:flex-start;word-wrap:break-word;white-space:pre-wrap;position:relative}
+.msg.me{background:var(--mine);align-self:flex-end}
+.msg .t{display:block;font-size:10.5px;color:#667781;text-align:end;margin-top:3px}
+.daysep{align-self:center;background:#e2e8ea;color:#5b6b73;font-size:11.5px;padding:4px 10px;border-radius:999px;margin:8px 0}
+.composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:15px;
+  max-height:120px;outline:none;background:#fbfcfd;line-height:1.5}
+.composer textarea:focus{border-color:var(--brand)}
+.sendbtn{border:0;border-radius:50%;width:46px;height:46px;background:var(--brand);color:#fff;font-size:18px;display:grid;place-items:center}
+.sendbtn:disabled{opacity:.55}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111b21;color:#fff;
+  padding:11px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+@media (max-width:760px){
+  .sidebar{width:100%}
+  .main.chat-open .sidebar{display:none}
+  .main:not(.chat-open) .chatpane{display:none}
+  .backbtn{display:block}
+}
+
+/* ===== dark theme ===== */
+html[data-theme="dark"]{ --bg:#0b141a; --panel:#111c22; --line:#22323a; --text:#e6edf3; --muted:#8fa6b0;
+  --brand:#60a5fa; --brand-2:#3b82f6; --mine:#1e3a8a; --theirs:#1b2a31; --shadow:0 1px 2px rgba(0,0,0,.4); }
+html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+html[data-theme="dark"] #login{background:linear-gradient(160deg,#06231f 0%,#0b3b34 50%,#0f5a4e 100%)}
+html[data-theme="dark"] .card{background:#111c22;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+html[data-theme="dark"] .card p.sub,html[data-theme="dark"] .hint{color:#93a8b1}
+html[data-theme="dark"] label{color:#c3d3da}
+html[data-theme="dark"] .field input,html[data-theme="dark"] .newchat input,html[data-theme="dark"] .composer textarea{
+  background:#0d181e;border-color:#22323a;color:#e6edf3}
+html[data-theme="dark"] .field input::placeholder,html[data-theme="dark"] .composer textarea::placeholder{color:#6b8189}
+html[data-theme="dark"] .tabs{background:#0d181e}
+html[data-theme="dark"] .tab{color:#9fb3bb}
+html[data-theme="dark"] .tab.on{background:#1b2a31;color:#93c5fd;box-shadow:none}
+html[data-theme="dark"] .err{background:#3b1414;color:#ffb4b4}
+html[data-theme="dark"] .btn.ghost{background:#1b2a31;color:#e6edf3}
+html[data-theme="dark"] .topbar{background:#1e40af}
+html[data-theme="dark"] .sidebar{background:var(--panel);border-color:var(--line)}
+html[data-theme="dark"] .sidebar .head{border-color:var(--line)}
+html[data-theme="dark"] .thread{border-color:#16252c}
+html[data-theme="dark"] .thread:hover{background:#15232a}
+html[data-theme="dark"] .thread.active{background:#152f2b}
+html[data-theme="dark"] .avatar{background:#1b2a45;color:#93c5fd}
+html[data-theme="dark"] .chatpane{background:#0b141a}
+html[data-theme="dark"] .chatpane.empty-state{background:#0b141a}
+html[data-theme="dark"] .chathead{background:var(--panel);border-color:var(--line)}
+html[data-theme="dark"] .msg{background:var(--theirs);color:#e6edf3}
+html[data-theme="dark"] .msg.me{background:var(--mine);color:#eafff9}
+html[data-theme="dark"] .msg .t{color:#8fa6b0}
+html[data-theme="dark"] .daysep{background:#1b2a31;color:#9fb3bb}
+html[data-theme="dark"] .composer{background:var(--panel);border-color:var(--line)}
+html[data-theme="dark"] .backbtn{background:#1b2a31;color:#e6edf3}
+html[data-theme="dark"] .warn{background:#3a2410;border-color:#7c4a12;color:#ffd8a8}
+html[data-theme="dark"] .warn b{color:#ffc078}
+.themebtn{position:fixed;top:10px;left:10px;z-index:60;width:40px;height:40px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff;font-size:18px;
+  display:grid;place-items:center;backdrop-filter:blur(6px)}
+
+/* ===== no tap highlight; selection only in messages ===== */
+*{ -webkit-tap-highlight-color: transparent; }
+html,body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+button,a,.tab,.iconbtn,.codechip,.thread,.sendbtn,.backbtn,.themebtn{ outline:none; -webkit-user-select:none; user-select:none; }
+button:focus-visible,a:focus-visible{ outline:2px solid rgba(18,140,126,.55); outline-offset:2px; }
+input,textarea,.msg{ -webkit-user-select:text; user-select:text; }
+.msg{ -webkit-touch-callout:default; }
+#offbar{position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 84px);left:50%;transform:translateX(-50%);z-index:90;background:#1e3a8a;color:#fff;
+  font-size:12px;line-height:1.5;padding:6px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);
+  max-width:92vw;text-align:center;pointer-events:none}
+.msg.pending{opacity:.72}
+.msg.pending .t{color:#1d4ed8}
+/* avatars */
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.avatar.big{width:88px;height:88px;font-size:26px}
+.myav{width:34px;height:34px;border-radius:50%;border:0;padding:0;overflow:hidden;background:rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.myav img{width:100%;height:100%;object-fit:cover;display:block}
+.photorow{display:flex;align-items:center;gap:12px}
+.pickbtn{background:#eef2f4;border:0;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#1d4ed8}
+.sheet{position:fixed;inset:0;background:rgba(11,20,26,.45);display:grid;place-items:center;z-index:60;padding:20px}
+.sheetcard{background:var(--panel);border-radius:16px;padding:20px;width:100%;max-width:320px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.sheetname{font-weight:700;font-size:16px}
+.sheetcode{color:var(--muted);font-size:13px}
+.sheetcard .btn{width:100%}
+.ghostbtn{background:#eef2f4;color:#374151}
+.sendbtn.busy{opacity:.6}
+.delbtn{background:transparent;border:0;color:#9aa6ac;font-size:15px;line-height:1;padding:8px 6px;border-radius:8px;margin-inline-start:4px}
+.delbtn:active{background:#fee2e2;color:#b91c1c}
+.rmtext{font-size:14.5px;line-height:1.6;color:#374151}
+.rmname{font-weight:700;color:#111b21}
+</style>
+<noscript><style>html.booting #login{visibility:visible !important}</style></noscript>
+</head>
+<body>
+<div id="splash"><div>شات</div><div class="dot"></div></div>
+<button class="themebtn" id="themeBtn" title="الوضع الليلي">🌙</button>
+
+<div id="login">
+  <div class="card">
+    <img class="logo" src="icon.svg" alt="">
+    <h1>شات</h1>
+    <p class="sub">محادثات بينك وبين أصحابك.<br>كل واحد ليه كوده، تفتح محادثة بكود صاحبك.</p>
+    <div class="err" id="loginErr"></div>
+    <div class="tabs">
+      <button id="tabIn" class="tab on">دخول</button>
+      <button id="tabUp" class="tab">حساب جديد</button>
+    </div>
+    <div class="field">
+      <label for="codeIn">الكود بتاعك</label>
+      <input id="codeIn" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="مثال: AHMED2026">
+    </div>
+    <div class="field" id="nameField">
+      <label for="nameIn">اسمك</label>
+      <input id="nameIn" autocomplete="nickname" placeholder="اسمك اللي هيظهر لأصحابك">
+    </div>
+    <div class="field hidden" id="photoField">
+      <label>صورتك (اختياري)</label>
+      <div class="photorow">
+        <div class="avatar big" id="signupAv">؟</div>
+        <button type="button" class="pickbtn" id="pickPhoto">اختار صورة</button>
+        <input type="file" id="photoIn" accept="image/*" class="hidden">
+      </div>
+    </div>
+    <div class="field">
+      <label for="pwIn">الباسورد</label>
+      <input id="pwIn" type="password" autocomplete="current-password" placeholder="٦ حروف أو أرقام على الأقل">
+    </div>
+    <button class="btn" id="loginBtn">دخول</button>
+    <p class="hint">الكود من ٤ حروف أو أرقام على الأقل، والباسورد ٦ على الأقل. الكود + الباسورد هما اللي بيفتحوا حسابك، فمتديش حد الباسورد.</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="topbar">
+    <span class="brand">شات</span>
+    <button class="myav" id="myAv" title="صورتك"><span id="myAvTxt"></span></button>
+    <button class="codechip" id="myCode" title="انسخ كودك"><span id="myCodeText"></span><span>⧉</span></button>
+    <button class="iconbtn" id="bellBtn" title="الإشعارات">🔔</button>
+    <button class="iconbtn" id="outBtn" title="خروج">⎋</button>
+  </div>
+  <div class="main" id="main">
+    <aside class="sidebar">
+      <div class="head">
+        <h2>المحادثات</h2>
+        <div class="newchat">
+          <input id="newCode" placeholder="كود صاحبك" autocapitalize="characters" spellcheck="false">
+          <button id="newBtn">فتح</button>
+        </div>
+      </div>
+      <div class="threads" id="threads"></div>
+    </aside>
+    <section class="chatpane empty-state" id="chatpane">
+      <div class="empty">اختار محادثة من اليمين،<br>أو اكتب كود صاحبك فوق وابدأ.</div>
+    </section>
+  </div>
+</div>
+
+<div class="sheet hidden" id="sheet">
+  <div class="sheetcard">
+    <div class="avatar big" id="sheetAv"></div>
+    <div class="sheetname" id="sheetName"></div>
+    <div class="sheetcode" id="sheetCode"></div>
+    <button class="btn" id="changePhoto">تغيير الصورة</button>
+    <button class="btn ghostbtn" id="sheetClose">قفل</button>
+    <input type="file" id="photoIn2" accept="image/*" class="hidden">
+  </div>
+</div>
+
+<div class="sheet hidden" id="rmSheet">
+  <div class="sheetcard">
+    <div class="sheetname">تشيل المحادثة؟</div>
+    <div class="rmtext">هتشيل محادثة <span class="rmname" id="rmName"></span> من قائمتك انت بس.<br>حسابه ورسايله مش هيتأثروا، ولو فتحت كوده تاني المحادثة بترجع بكل تاريخها.</div>
+    <button class="btn" id="rmYes">أيوه، شيلها</button>
+    <button class="btn ghostbtn" id="rmNo">لأ، سيبها</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB = 'https://cukmdaftavjevqrxlxfy.supabase.co';
+const KEY = 'sb_publishable_6fzWf2wubtwwXyyef_9bYA_aXUgOeuu';
+const VAPID = 'BKXvyuj4XP3i0W_6yzUiLFyOkYaOOEeZ_0qZhzjW6RRFvHdhuBTAe6FpNhe7tzthWLT-BMryoKhVcQQcWkhfBV4';
+const H = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+
+const $ = (s) => document.querySelector(s);
+let me = null;
+try { me = JSON.parse(localStorage.getItem('chat_me') || 'null'); } catch (e) { me = null; }
+let cur = null;           // { code, name }
+let pollT = null, pollL = null, lastRender = '';
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function norm(s) { return (s || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); }
+function avatarHTML(name, photo, cls) {
+  const n = (name || '').slice(0, 2);
+  if (photo) return `<div class="${cls || 'avatar'}"><img src="${esc(photo)}" alt=""></div>`;
+  return `<div class="${cls || 'avatar'}">${esc(n)}</div>`;
+}
+/* shrink in the browser before upload: square crop, 200px, jpeg */
+function shrinkImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const S = 200, c = document.createElement('canvas');
+        c.width = c.height = S;
+        const r = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - r) / 2, (img.height - r) / 2, r, r, 0, 0, S, S);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => b ? resolve(b) : reject(new Error('shrink')), 'image/jpeg', 0.82);
+      } catch (e) { reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+async function uploadPhoto(code, file) {
+  const blob = await shrinkImage(file);
+  const name = norm(code).toLowerCase() + '-' + Date.now() + '.jpg';
+  const r = await fetch(SB + '/storage/v1/object/avatars/' + name, {
+    method: 'POST',
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' },
+    body: blob
+  });
+  if (!r.ok) throw new Error('upload_failed');
+  return SB + '/storage/v1/object/public/avatars/' + name;
+}
+function esc(s) { return (s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+async function codeExists(code) {
+  const r = await fetch(SB + '/rest/v1/rpc/chat_lookup', {
+    method: 'POST', headers: H,
+    body: JSON.stringify({ p_code: code, p_other: code })
+  });
+  if (!r.ok) return false;
+  const t = await r.text();
+  return !!JSON.parse(t || 'null');
+}
+
+async function rpc(fn, args) {
+  let r;
+  try {
+    r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H, body: JSON.stringify(args || {}) });
+  } catch (err) {
+    const e = new Error('مفيش نت، جرب تاني لما الاتصال يرجع.');
+    e.network = true; e.raw = String((err && err.message) || err);
+    throw e;
+  }
+  const t = await r.text();
+  if (!r.ok) {
+    const e = new Error(friendly(t));
+    try { e.raw = (JSON.parse(t).message || '') + ''; } catch (x) { e.raw = t + ''; }
+    throw e;
+  }
+  return t ? JSON.parse(t) : null;
+}
+function friendly(t) {
+  const m = (t || '') + '';
+  if (m.includes('code_taken')) return 'الكود ده مستخدم قبل كده. اختار كود تاني.';
+  if (m.includes('wrong_password')) return 'الباسورد غلط. جرب تاني.';
+  if (m.includes('weak_password')) return 'الباسورد لازم ٦ حروف أو أرقام على الأقل.';
+  if (m.includes('bad_code')) return 'مفيش حساب بالكود ده. اعمل حساب جديد.';
+  if (m.includes('no_such_friend')) return 'مفيش حد مسجل بالكود ده.';
+  if (m.includes('code_too_short')) return 'الكود لازم ٤ حروف أو أرقام على الأقل.';
+  if (m.includes('empty')) return 'اكتب رسالة الأول.';
+  if (m.includes('too_long')) return 'الرسالة طويلة أوي.';
+  return 'حصل خطأ في الاتصال، جرب تاني.';
+}
+function timeStr(iso) {
+  const d = new Date(iso);
+  return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+}
+function dayStr(iso) {
+  const d = new Date(iso), n = new Date();
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(d, n)) return 'النهاردة';
+  const y = new Date(n.getTime() - 86400000);
+  if (same(d, y)) return 'امبارح';
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* ---------- drafts: an update must never wipe what he is typing ---------- */
+let draftT = null;
+/* ---------- offline: cached conversations, messages and an outgoing queue ---------- */
+function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function loadJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function tKey() { return 'chat_t_' + ((me && me.code) || ''); }
+function mKey(other) { return 'chat_m_' + ((me && me.code) || '') + '_' + other; }
+function qKey() { return 'chat_q_' + ((me && me.code) || ''); }
+function queue() { return loadJSON(qKey(), []) || []; }
+function setQueue(q) { saveJSON(qKey(), q); }
+function queueFor(code) { return queue().filter(x => x.to === code); }
+function isOffline() { return navigator.onLine === false; }
+function isNetErr(e) { return !!(e && (e.network || /failed to fetch|networkerror|load failed|fetch/i.test((e.raw || '') + ' ' + (e.message || '')))); }
+function enqueue(to, body) { const q = queue(); q.push({ to: to, body: body, at: new Date().toISOString() }); setQueue(q); }
+window.addEventListener('online', () => { offlineBar(false); flushQueue(); loadThreads(); if (cur) loadThread(true); });
+window.addEventListener('offline', () => { offlineBar(true); });
+function offlineBar(on) {
+  let b = document.getElementById('offbar');
+  if (on) {
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'offbar';
+      b.textContent = 'مفيش نت — بتشوف آخر الرسايل، وأي رسالة تكتبها هتتبعت لما النت يرجع';
+      document.body.appendChild(b);
+    }
+  } else if (b) { b.remove(); }
+}
+async function flushQueue() {
+  if (isOffline()) return;
+  const q = queue();
+  if (!q.length) return;
+  const left = [];
+  let sentAny = false, stop = false;
+  for (let i = 0; i < q.length; i++) {
+    const it = q[i];
+    if (stop) { left.push(it); continue; }
+    try {
+      const res = await rpc('chat_send', { p_code: me.code, p_password: me.pw, p_to: it.to, p_body: it.body });
+      sentAny = true;
+      if (res && res.id) notify(res.id);
+    } catch (e) {
+      if (isNetErr(e)) { stop = true; left.push(it); }
+      /* refused by the server: drop it so it cannot loop forever */
+    }
+  }
+  setQueue(left);
+  if (sentAny) { await loadThreads(); if (cur) await loadThread(true); }
+  if (!left.length && sentAny) toast('اتبعتت الرسايل اللي كانت مستنية');
+}
+
+function draftKey(code) { return 'chat_draft_' + code; }
+function saveDraft(text, code) {
+  const c = code || (cur && cur.code);
+  if (!c) return;
+  try {
+    if (text) localStorage.setItem(draftKey(c), text);
+    else localStorage.removeItem(draftKey(c));
+  } catch (e) {}
+}
+function loadDraft(code) {
+  try { return localStorage.getItem(draftKey(code)) || ''; } catch (e) { return ''; }
+}
+
+/* ---------- pull down to refresh (works with the pinned shell too) ---------- */
+(function pullToRefresh() {
+  let startY = null, pulling = false;
+  const scroller = () => {
+    const m = document.getElementById('msgs');
+    if (m && m.scrollHeight > m.clientHeight) return m;
+    return document.getElementById('threads') || m;
+  };
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { startY = null; return; }
+    const app = document.getElementById('app');
+    if (!app || app.classList.contains('hidden')) { startY = null; return; }   // not signed in
+    const s = scroller();
+    const atTop = !s || s.scrollTop <= 0;
+    startY = atTop ? e.touches[0].clientY : null;
+    pulling = false;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (startY === null || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 110) pulling = true;
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (pulling) {
+      pulling = false; startY = null;
+      const inp = document.getElementById('input');
+      if (inp && inp.value.trim()) { saveDraft(inp.value); }
+      location.reload();
+      return;
+    }
+    startY = null;
+  }, { passive: true });
+})();
+
+/* ---------- phone keyboard: keep the app in the visible area ---------- */
+function keepFieldVisible(el) {
+  const box = document.getElementById('login');
+  if (!box || !box.contains(el)) return;
+  const vvH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  const r = el.getBoundingClientRect();
+  const pad = 90;                        // room for the keyboard's top edge
+  if (r.bottom > vvH - pad) box.scrollTop += Math.round(r.bottom - (vvH - pad));
+  else if (r.top < 70) box.scrollTop -= Math.round(70 - r.top);
+}
+
+function stickBottom() {
+  const b = $('#msgs');
+  if (b) b.scrollTop = b.scrollHeight;
+}
+function fitViewport() {
+  const vv = window.visualViewport;
+  const base = Math.round(window.innerHeight || document.documentElement.clientHeight || 0);
+  let h = vv ? Math.round(vv.height) : 0;
+  // never let a bogus reading collapse the app: a zero/absurd height falls back to the window
+  if (!h || h < 200) h = base;
+  if (base && h > base + 200) h = base;
+  const t = vv ? Math.round(vv.offsetTop) : 0;
+  // write only when something actually changes: touching the layout during the
+  // keyboard animation is what can knock the keyboard down
+  const px = h + 'px';
+  if (h > 0 && document.documentElement.style.getPropertyValue('--app-h') !== px) {
+    document.documentElement.style.setProperty('--app-h', px);
+  }
+  const tf = (t > 0 && t < 400) ? 'translateY(' + t + 'px)' : '';
+  if (document.body.style.transform !== tf) document.body.style.transform = tf;
+  // the on-screen keyboard is open when the visible area shrinks a lot
+  const kb = base > 0 && h < base - 120;
+  document.documentElement.classList.toggle('kb', kb);
+  if (kb) {
+    const a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) setTimeout(() => keepFieldVisible(a), 80);
+  }
+  if (cur) { stickBottom(); setTimeout(stickBottom, 120); }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fitViewport);
+  window.visualViewport.addEventListener('scroll', fitViewport);
+}
+window.addEventListener('orientationchange', () => setTimeout(fitViewport, 250));
+window.addEventListener('resize', fitViewport);
+window.addEventListener('pageshow', fitViewport);
+window.addEventListener('load', () => { fitViewport(); requestAnimationFrame(fitViewport); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fitViewport(); });
+fitViewport();
+
+/* ---------- theme ---------- */
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const b = document.getElementById('themeBtn');
+  if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.setAttribute('content', t === 'dark' ? '#0b141a' : '#1d4ed8');
+}
+let theme = localStorage.getItem('chat_theme') || (mq.matches ? 'dark' : 'light');
+applyTheme(theme);
+document.getElementById('themeBtn').onclick = () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('chat_theme', theme);
+  applyTheme(theme);
+};
+mq.addEventListener('change', e => {
+  if (!localStorage.getItem('chat_theme')) { theme = e.matches ? 'dark' : 'light'; applyTheme(theme); }
+});
+
+/* ---------- login ---------- */
+['codeIn', 'nameIn', 'pwIn'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('focus', () => {
+    setTimeout(() => keepFieldVisible(el), 300);
+    setTimeout(() => keepFieldVisible(el), 650);
+  });
+});
+$('#loginBtn').onclick = doLogin;
+$('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#nameIn').focus(); });
+$('#nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+let mode = 'in';
+function setMode(m) {
+  mode = m;
+  $('#tabIn').classList.toggle('on', m === 'in');
+  $('#tabUp').classList.toggle('on', m === 'up');
+  $('#nameField').classList.toggle('hidden', m === 'in');
+  $('#photoField').classList.toggle('hidden', m === 'in');
+  $('#loginBtn').textContent = m === 'in' ? 'دخول' : 'اعمل الحساب';
+  $('#pwIn').setAttribute('autocomplete', m === 'in' ? 'current-password' : 'new-password');
+  $('#loginErr').textContent = '';
+}
+$('#tabIn').onclick = () => setMode('in');
+$('#tabUp').onclick = () => setMode('up');
+setMode('in');
+
+async function doLogin() {
+  const code = norm($('#codeIn').value);
+  const name = $('#nameIn').value.trim();
+  const pw = $('#pwIn').value;
+  const err = $('#loginErr'); err.textContent = '';
+  if (code.length < 4) { err.textContent = 'الكود لازم ٤ حروف أو أرقام على الأقل.'; return; }
+  if (pw.length < 6) { err.textContent = 'الباسورد لازم ٦ حروف أو أرقام على الأقل.'; return; }
+  if (mode === 'up' && !name) { err.textContent = 'اكتب اسمك.'; return; }
+  const b = $('#loginBtn'); b.disabled = true; b.textContent = 'لحظة…';
+  try {
+    let p;
+    if (mode === 'in') {
+      p = await rpc('chat_login', { p_code: code, p_password: pw });
+    } else {
+      let photo = '';
+      const f = $('#photoIn').files && $('#photoIn').files[0];
+      if (f) { try { photo = await uploadPhoto(code, f); } catch (e) { photo = ''; } }
+      p = await rpc('chat_signup', { p_code: code, p_name: name, p_password: pw, p_photo: photo });
+    }
+    me = { code: p.code, name: p.name, photo: p.photo || '', pw: pw };
+    localStorage.setItem('chat_me', JSON.stringify(me));
+    start();
+  } catch (e) {
+    err.textContent = e.message;
+  } finally {
+    b.disabled = false; b.textContent = mode === 'in' ? 'دخول' : 'اعمل الحساب';
+  }
+}
+
+/* ---------- app ---------- */
+async function restoreLast() {
+  let last = null;
+  try { last = localStorage.getItem('chat_last'); } catch (e) {}
+  if (!last) return;
+  try {
+    const prof = await rpc('chat_profile', { p_code: me.code, p_password: me.pw, p_other: last });
+    if (prof) { seedHistory(last, prof.name, prof.photo); openChat(last, prof.name, prof.photo, false); }
+    else { try { localStorage.removeItem('chat_last'); } catch (e) {} }
+  } catch (e) {
+    /* offline: reopen the same conversation from what we remember */
+    if (isNetErr(e)) {
+      const info = loadJSON('chat_last_info_' + (me && me.code), null);
+      if (info && info.code === last) {
+        seedHistory(last, info.name || last, info.photo || '');
+        openChat(last, info.name || last, info.photo || '', false);
+        return;
+      }
+    }
+    try { localStorage.removeItem('chat_last'); } catch (e2) {}
+  }
+}
+
+function dropSplash() {
+  const s = document.getElementById('splash');
+  if (!s) return;
+  s.classList.add('gone');
+  setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 220);
+}
+
+function showLogin() {
+  document.documentElement.classList.remove('booting');
+  dropSplash();
+  $('#app').classList.add('hidden');
+  $('#login').classList.remove('hidden');
+  try { $('#codeIn').focus(); } catch (e) {}
+}
+
+function setMyAv() {
+  const el = $('#myAv');
+  if (!el) return;
+  el.innerHTML = me && me.photo
+    ? `<img src="${esc(me.photo)}" alt="">`
+    : `<span id="myAvTxt">${esc(((me && (me.name || me.code)) || '').slice(0, 2))}</span>`;
+}
+
+function start() {
+  document.documentElement.classList.remove('booting');
+  dropSplash();
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#myCodeText').textContent = me.code;
+  setMyAv();
+  $('#nameIn').value = me.name || '';
+  loadThreads();
+  offlineBar(isOffline());
+  flushQueue();
+  clearInterval(pollL);
+  pollL = setInterval(() => { if (document.visibilityState === 'visible') loadThreads(); }, 4000);
+  registerSW();
+  const to = norm(new URLSearchParams(location.search).get('to') || '');
+  if (to) {
+    const t = norm(to);
+    rpc('chat_profile', { p_code: me.code, p_password: me.pw, p_other: t }).then(pr => {
+      seedHistory(t, pr ? pr.name : t, pr ? pr.photo : '');
+      openChat(t, pr ? pr.name : t, pr ? pr.photo : '', false);
+    }).catch(() => { seedHistory(t, t, ''); openChat(t, t, '', false); });
+  } else restoreLast();
+  rpc('chat_profile', { p_code: me.code, p_password: me.pw, p_other: me.code }).then(p => {
+    if (p && (p.photo || '') !== (me.photo || '')) {
+      me.photo = p.photo || '';
+      try { localStorage.setItem('chat_me', JSON.stringify(me)); } catch (e) {}
+      setMyAv();
+    }
+  }).catch(() => {});
+}
+
+/* ---------- remove a person from my list (never deletes anything) ---------- */
+let pendingRemove = null;
+function askRemove(code, name) {
+  pendingRemove = { code: code, name: name || code };
+  $('#rmName').textContent = pendingRemove.name;
+  $('#rmSheet').classList.remove('hidden');
+}
+$('#rmNo').onclick = () => { pendingRemove = null; $('#rmSheet').classList.add('hidden'); };
+$('#rmYes').onclick = async () => {
+  if (!pendingRemove) return;
+  const code = pendingRemove.code;
+  $('#rmYes').disabled = true;
+  try {
+    await rpc('chat_hide', { p_code: me.code, p_password: me.pw, p_other: code });
+    if (cur && cur.code === code) {
+      cur = null;
+      $('#main').classList.remove('chat-open');
+      try { localStorage.removeItem('chat_last'); } catch (e) {}
+    }
+    pendingRemove = null;
+    $('#rmSheet').classList.add('hidden');
+    await loadThreads();
+    toast('اتشالت من قائمتك');
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    $('#rmYes').disabled = false;
+  }
+};
+
+/* ---------- photos ---------- */
+$('#pickPhoto').onclick = () => $('#photoIn').click();
+$('#photoIn').onchange = async () => {
+  const f = $('#photoIn').files && $('#photoIn').files[0];
+  if (!f) return;
+  try {
+    const blob = await shrinkImage(f);
+    const u = URL.createObjectURL(blob);
+    $('#signupAv').innerHTML = `<img src="${u}" alt="">`;
+  } catch (e) { toast('مش قادر أقرا الصورة دي'); }
+};
+
+function openSheet() {
+  $('#sheetAv').innerHTML = me.photo ? `<img src="${esc(me.photo)}" alt="">` : esc(((me.name || me.code) || '').slice(0, 2));
+  $('#sheetName').textContent = me.name || me.code;
+  $('#sheetCode').textContent = me.code;
+  $('#sheet').classList.remove('hidden');
+}
+$('#myAv').onclick = openSheet;
+$('#sheetClose').onclick = () => $('#sheet').classList.add('hidden');
+$('#changePhoto').onclick = () => $('#photoIn2').click();
+$('#photoIn2').onchange = async () => {
+  const f = $('#photoIn2').files && $('#photoIn2').files[0];
+  if (!f) return;
+  $('#changePhoto').disabled = true; $('#changePhoto').textContent = 'بيرفع…';
+  try {
+    const url = await uploadPhoto(me.code, f);
+    const p = await rpc('chat_set_photo', { p_code: me.code, p_password: me.pw, p_photo: url });
+    me.photo = (p && p.photo) || url;
+    try { localStorage.setItem('chat_me', JSON.stringify(me)); } catch (e) {}
+    setMyAv(); openSheet();
+    loadThreads();
+    if (cur) openChat(cur.code, cur.name, cur.photo);
+    toast('الصورة اتغيرت ✓');
+  } catch (e) {
+    toast('معرفتش أرفع الصورة، جرب تاني');
+  } finally {
+    $('#changePhoto').disabled = false; $('#changePhoto').textContent = 'تغير الصورة';
+  }
+};
+
+$('#outBtn').onclick = () => {
+  localStorage.removeItem('chat_me'); localStorage.removeItem('chat_last'); location.href = location.pathname;
+};
+$('#myCode').onclick = async () => {
+  try { await navigator.clipboard.writeText(me.code); toast('اتنسخ الكود: ' + me.code); }
+  catch (e) { toast('كودك: ' + me.code); }
+};
+
+function renderThreads(rows) {
+  const box = $('#threads');
+  if (!box) return;
+  if (!rows || !rows.length) {
+    box.innerHTML = '<div class="empty">لسه مفيش محادثات.<br>اكتب كود صاحبك فوق وابدأ.</div>';
+    return;
+  }
+  box.innerHTML = rows.map(r => `
+      <div class="thread ${cur && cur.code === r.other_code ? 'active' : ''}" data-code="${esc(r.other_code)}" data-name="${esc(r.other_name)}" data-photo="${esc(r.other_photo || '')}">
+        ${avatarHTML(r.other_name || r.other_code, r.other_photo)}
+        <div class="meta">
+          <div class="name">${esc(r.other_name || r.other_code)}</div>
+          <div class="last">${r.last_from === me.code ? 'أنت: ' : ''}${esc(r.last_body || '')}</div>
+        </div>
+        <div class="time">${r.last_at ? timeStr(r.last_at) : ''}</div>
+        <button class="delbtn" data-code="${esc(r.other_code)}" data-name="${esc(r.other_name || r.other_code)}" title="شيل من القائمة">✕</button>
+      </div>`).join('');
+    box.querySelectorAll('.thread').forEach(el => {
+      el.onclick = () => openChat(el.dataset.code, el.dataset.name, el.dataset.photo);
+    });
+    box.querySelectorAll('.delbtn').forEach(b => {
+      b.onclick = ev => { ev.stopPropagation(); askRemove(b.dataset.code, b.dataset.name); };
+    });
+}
+
+async function loadThreads() {
+  try {
+    const rows = await rpc('chat_threads', { p_code: me.code, p_password: me.pw });
+    saveJSON(tKey(), rows || []);
+    renderThreads(rows);
+  } catch (e) {
+    /* offline: show the conversations we saved last time instead of an empty screen */
+    const cached = loadJSON(tKey(), null);
+    if (cached) renderThreads(cached);
+  }
+}
+
+$('#newBtn').onclick = openNew;
+$('#newCode').addEventListener('keydown', e => { if (e.key === 'Enter') openNew(); });
+
+async function openNew() {
+  const code = norm($('#newCode').value);
+  if (code.length < 4) { toast('اكتب كود صحيح'); return; }
+  if (code === me.code) { toast('ده كودك أنت'); return; }
+  try {
+    const prof = await rpc('chat_profile', { p_code: me.code, p_password: me.pw, p_other: code });
+    if (!prof) { toast('مفيش حد مسجل بالكود ده'); return; }
+    $('#newCode').value = '';
+    openChat(code, prof.name, prof.photo);
+  } catch (e) { toast(e.message); }
+}
+
+function chatUrl(code) { return location.pathname + '?to=' + encodeURIComponent(code); }
+
+/* put a "list" entry behind the current one so the phone's back button
+   closes the conversation instead of leaving the site */
+function seedHistory(code, name, photo) {
+  try {
+    history.replaceState({ list: true }, '', location.pathname);
+    history.pushState({ to: code, name: name || code, photo: photo || '' }, '', chatUrl(code));
+  } catch (e) {}
+}
+
+function closeChat(fromHistory) {
+  cur = null;
+  try { localStorage.removeItem('chat_last'); } catch (e) {}
+  $('#main').classList.remove('chat-open');
+  $('#chatpane').classList.add('empty-state');
+  $('#chatpane').innerHTML = '<div class="empty">اختار محادثة من اليمين،<br>أو اكتب كود صاحبك فوق وابدأ.</div>';
+  if (!fromHistory) { try { history.back(); } catch (e) {} }
+}
+
+window.addEventListener('popstate', ev => {
+  const st = ev.state || {};
+  if (st.to) openChat(st.to, st.name, st.photo, false);
+  else closeChat(true);
+});
+
+function openChat(code, name, photo, push) {
+  cur = { code: code, name: name || code, photo: photo || '' };
+  // opening someone again brings the conversation back into the list
+  rpc('chat_unhide', { p_code: me.code, p_password: me.pw, p_other: code }).then(() => loadThreads()).catch(() => {});
+  try { localStorage.setItem('chat_last', cur.code); } catch (e) {}
+  saveJSON('chat_last_info_' + (me && me.code), { code: cur.code, name: cur.name, photo: cur.photo });
+  if (push !== false) {
+    try { history.pushState({ to: cur.code, name: cur.name, photo: cur.photo }, '', chatUrl(cur.code)); } catch (e) {}
+  }
+  $('#main').classList.add('chat-open');
+  $('#chatpane').classList.remove('empty-state');
+  $('#chatpane').innerHTML = `
+    <div class="chathead">
+      <button class="backbtn" id="backBtn">→</button>
+      ${avatarHTML(cur.name, cur.photo)}
+      <div class="who"><b>${esc(cur.name)}</b><span>${esc(cur.code)}</span></div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="اكتب رسالة…"></textarea>
+      <button class="sendbtn" id="sendBtn" title="إرسال">➤</button>
+    </div>`;
+  $('#backBtn').onclick = () => closeChat(false);
+  $('#sendBtn').onclick = send;
+  // tapping send must not take focus away from the field, or the keyboard drops
+  // only the desktop mousedown is cancelled (so the field keeps focus);
+  // touchstart/pointerdown must NOT be cancelled or the tap never becomes a click
+  $('#sendBtn').addEventListener('mousedown', e => e.preventDefault());
+  const draft = loadDraft(cur.code);
+  if (draft) { $('#input').value = draft; $('#input').style.height = 'auto'; $('#input').style.height = Math.min($('#input').scrollHeight, 120) + 'px'; }
+  const inpEl = $('#input');
+  inpEl.addEventListener('focus', () => {
+    fitViewport();
+    stickBottom();
+    setTimeout(stickBottom, 60);
+    setTimeout(stickBottom, 320);
+  });
+  $('#input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  $('#input').addEventListener('input', e => {
+    const el = e.target;
+    // grow only when it really needs to grow; never touch focus or selection here
+    requestAnimationFrame(() => {
+      const h = Math.min(el.scrollHeight, 120);
+      if (Math.abs(el.clientHeight - h) > 2) el.style.height = h + 'px';
+    });
+    clearTimeout(draftT);
+    draftT = setTimeout(() => saveDraft(el.value, cur && cur.code), 350);
+  });
+  lastRender = ''; renderedIds = [];
+  loadThreads();
+  loadThread(true).then(() => setTimeout(() => { const i = $('#input'); if (i) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } } }, 60));
+  clearInterval(pollT);
+  pollT = setInterval(() => { if (document.visibilityState === 'visible' && cur) loadThread(); }, 2500);
+}
+
+function msgHTML(m) {
+  return `<div class="msg ${m.sender === me.code ? 'me' : ''}">${esc(m.body)}<span class="t">${timeStr(m.created_at)}</span></div>`;
+}
+function renderPending() {
+  const box = $('#msgs');
+  if (!box || !cur) return;
+  box.querySelectorAll('.msg.pending').forEach(n => n.remove());
+  const q = queueFor(cur.code);
+  if (!q.length) return;
+  let html = '';
+  for (const it of q) {
+    html += `<div class="msg me pending">${esc(it.body)}<span class="t">${timeStr(it.at)} · في الانتظار</span></div>`;
+  }
+  box.insertAdjacentHTML('beforeend', html);
+}
+function scrollBottom(smooth) {
+  const b = $('#msgs');
+  if (!b) return;
+  requestAnimationFrame(() => { b.scrollTop = b.scrollHeight; });
+}
+
+let renderedIds = [];
+async function loadThread(force) {
+  if (!cur) return;
+  let rows, fromCache = false;
+  try {
+    rows = await rpc('chat_thread', { p_code: me.code, p_password: me.pw, p_other: cur.code }) || [];
+    saveJSON(mKey(cur.code), rows);
+  } catch (e) {
+    if (!isNetErr(e)) return;
+    /* offline: the messages he already saw stay on screen */
+    rows = loadJSON(mKey(cur.code), []) || [];
+    fromCache = true;
+    if (!rows.length) { renderPending(); return; }
+  }
+  {
+    const ids = rows.map(r => r.id);
+    const key = ids.join(',');
+    if (!force && key === lastRender) { renderPending(); return; }
+    const box = $('#msgs');
+    if (!box) return;
+    // only new messages appended: no full re-render, no layout thrash on every poll
+    const grew = !force && renderedIds.length && ids.length > renderedIds.length &&
+                 renderedIds.every((id, i) => id === ids[i]);
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+    lastRender = key;
+    if (grew) {
+      const fresh = rows.slice(renderedIds.length);
+      let html = '', lastDay = '';
+      if (renderedIds.length) {
+        const prev = rows[renderedIds.length - 1];
+        lastDay = dayStr(prev.created_at);
+      }
+      for (const m of fresh) {
+        const d = dayStr(m.created_at);
+        if (d !== lastDay) { html += `<div class="daysep">${esc(d)}</div>`; lastDay = d; }
+        html += msgHTML(m);
+      }
+      const empty = box.querySelector('.empty');
+      if (empty) box.innerHTML = '';
+      box.insertAdjacentHTML('beforeend', html);
+    } else {
+      let html = '', lastDay = '';
+      for (const m of rows) {
+        const d = dayStr(m.created_at);
+        if (d !== lastDay) { html += `<div class="daysep">${esc(d)}</div>`; lastDay = d; }
+        html += msgHTML(m);
+      }
+      if (!rows.length) html = '<div class="empty">لسه مفيش رسايل. اكتب أول رسالة.</div>';
+      box.innerHTML = html;
+    }
+    renderedIds = ids;
+    if (nearBottom || force) scrollBottom();
+  }
+  renderPending();
+  if (fromCache) scrollBottom();
+}
+
+async function send() {
+  const inp = $('#input');
+  const body = inp.value.trim();
+  if (!body || !cur) return;
+  const btn = $('#sendBtn');
+  btn.classList.add('busy');
+  // clear and keep the keyboard up: never blur the field, never disable it
+  inp.value = ''; inp.style.height = 'auto';
+  saveDraft('');
+  try { inp.focus({ preventScroll: true }); } catch (e) {}
+  try {
+    const res = await rpc('chat_send', { p_code: me.code, p_password: me.pw, p_to: cur.code, p_body: body });
+    await loadThread(true);
+    if (res && res.id) notify(res.id);
+  } catch (e) {
+    if (isNetErr(e)) {
+      /* offline: keep his words, show them, and send them when the connection is back */
+      enqueue(cur.code, body);
+      renderPending();
+      scrollBottom();
+      toast('مفيش نت — هتتبعت لما النت يرجع');
+    } else {
+      inp.value = body;              // give his words back
+      toast(e.message);
+    }
+  } finally {
+    btn.classList.remove('busy');
+    try { inp.focus({ preventScroll: true }); } catch (e) {}
+    scrollBottom();
+  }
+}
+
+function notify(id) {
+  fetch(SB + '/functions/v1/notify', { method: 'POST', headers: H, body: JSON.stringify({ message_id: id }) })
+    .then(r => r.text()).then(t => console.log('notify', t)).catch(() => {});
+}
+
+/* ---------- push ---------- */
+function b64ToU8(b) {
+  const s = (b + '').replace(/-/g, '+').replace(/_/g, '/');
+  const p = atob(s + '='.repeat((4 - s.length % 4) % 4));
+  const out = new Uint8Array(p.length);
+  for (let i = 0; i < p.length; i++) out[i] = p.charCodeAt(i);
+  return out;
+}
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  try { return await navigator.serviceWorker.register('sw.js', { scope: './' }); }
+  catch (e) { console.warn('sw', e); return null; }
+}
+async function enablePush() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    toast('المتصفح ده مش بيدعم الإشعارات'); return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { toast('الإشعارات مرفوضة من إعدادات المتصفح'); return; }
+  const reg = await registerSW();
+  await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID) });
+  }
+  const j = sub.toJSON();
+  await rpc('push_save', {
+    p_code: me.code, p_password: me.pw, p_endpoint: j.endpoint,
+    p_p256dh: j.keys.p256dh, p_auth: j.keys.auth
+  });
+  localStorage.setItem('chat_push', '1');
+  $('#bellBtn').classList.add('on');
+  toast('الإشعارات اشتغلت ✓');
+}
+$('#bellBtn').onclick = () => {
+  enablePush().catch(e => { console.warn(e); toast('معرفتش أشغل الإشعارات'); });
+};
+
+/* ---------- no zoom ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(t =>
+  document.addEventListener(t, e => { e.preventDefault(); }, { passive: false }));
+let _lastTap = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - _lastTap <= 320) { e.preventDefault(); }   // double tap: no zoom
+  _lastTap = now;
+}, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+
+/* open thread from notification tap */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', ev => {
+    if (ev.data && ev.data.type === 'open' && ev.data.to) openChat(norm(ev.data.to));
+  });
+}
+
+/* boot: the page stays blank until we know whether this device is signed in,
+   so the login screen can never flash on a refresh of a signed-in session */
+setTimeout(() => document.documentElement.classList.remove('booting'), 5000);
+(async function boot() {
+  if (!(me && me.code && me.pw)) { showLogin(); return; }
+  // decide before painting: signed in -> app, deleted account -> login
+  const check = rpc('chat_auth', { p_code: me.code, p_password: me.pw });
+  const out = await Promise.race([
+    check.then(() => 'ok').catch(e => e),
+    new Promise(r => setTimeout(() => r('slow'), 1500))
+  ]);
+  if (out === 'slow' || out === 'ok') { start(); return; }   // slow network: don't make him wait
+  if (out && out.raw && out.raw.indexOf('bad_code') >= 0) {
+    try { localStorage.removeItem('chat_me'); localStorage.removeItem('chat_last'); } catch (x) {}
+    me = null; showLogin(); return;
+  }
+  start();  // server hiccup: don't lock him out
+})();
+</script>
+</body>
+</html>
